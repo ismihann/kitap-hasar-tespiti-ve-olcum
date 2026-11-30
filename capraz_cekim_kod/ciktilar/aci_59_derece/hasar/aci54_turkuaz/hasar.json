@@ -1,0 +1,267 @@
+{
+  "burkulma": {
+    "skor": 1.6382685899734497,
+    "birim": "mm",
+    "detay": "en büyük sapma agiz_kenar bölgesinde ≈ 1.6 mm (aşağı), kenar payı 9 px, görüntü eşiği 3.1 mm",
+    "karar": "yok",
+    "esik": 3.096574592590332,
+    "hasarli_bolgeler": [],
+    "bolgeler": {
+      "sirt_alt_kose": {
+        "skor": null,
+        "yon": "",
+        "piksel": 60,
+        "karar": "hesaplanmadı"
+      },
+      "sirt_ust_kose": {
+        "skor": null,
+        "yon": "",
+        "piksel": 62,
+        "karar": "hesaplanmadı"
+      },
+      "agiz_ust_kose": {
+        "skor": 1.2913023233413696,
+        "yon": "aşağı",
+        "piksel": 414,
+        "karar": "yok"
+      },
+      "agiz_alt_kose": {
+        "skor": 1.3691208362579346,
+        "yon": "aşağı",
+        "piksel": 332,
+        "karar": "yok"
+      },
+      "sirt_kenar": {
+        "skor": 1.4856359958648682,
+        "yon": "aşağı",
+        "piksel": 456,
+        "karar": "yok"
+      },
+      "ust_kenar": {
+        "skor": 1.0609318017959595,
+        "yon": "aşağı",
+        "piksel": 1728,
+        "karar": "yok"
+      },
+      "agiz_kenar": {
+        "skor": 1.6382685899734497,
+        "yon": "aşağı",
+        "piksel": 2324,
+        "karar": "yok"
+      },
+      "alt_kenar": {
+        "skor": 1.4459352493286133,
+        "yon": "aşağı",
+        "piksel": 1356,
+        "karar": "yok"
+      },
+      "orta": {
+        "skor": 1.2509760856628418,
+        "yon": "aşağı",
+        "piksel": 10157,
+        "karar": "yok"
+      }
+    }
+  },
+  "ezilme": {
+    "skor": 0.9337039589881897,
+    "birim": "mm",
+    "detay": "en derin keskin çukur agiz_kenar bölgesinde ≈ 0.9 mm",
+    "karar": "yok",
+    "esik": 2.0,
+    "hasarli_bolgeler": [],
+    "bolgeler": {
+      "sirt_alt_kose": {
+        "skor": null,
+        "piksel": 60,
+        "karar": "hesaplanmadı"
+      },
+      "sirt_ust_kose": {
+        "skor": null,
+        "piksel": 62,
+        "karar": "hesaplanmadı"
+      },
+      "agiz_ust_kose": {
+        "skor": 0.43494245409965515,
+        "piksel": 414,
+        "karar": "yok"
+      },
+      "agiz_alt_kose": {
+        "skor": 0.1768619418144226,
+        "piksel": 332,
+        "karar": "yok"
+      },
+      "sirt_kenar": {
+        "skor": 0.7611426711082458,
+        "piksel": 456,
+        "karar": "yok"
+      },
+      "ust_kenar": {
+        "skor": 0.2679957449436188,
+        "piksel": 1728,
+        "karar": "yok"
+      },
+      "agiz_kenar": {
+        "skor": 0.9337039589881897,
+        "piksel": 2324,
+        "karar": "yok"
+      },
+      "alt_kenar": {
+        "skor": 0.49653297662734985,
+        "piksel": 1356,
+        "karar": "yok"
+      },
+      "orta": {
+        "skor": 0.5691419243812561,
+        "piksel": 10157,
+        "karar": "yok"
+      }
+    }
+  },
+  "kose_kenar": {
+    "skor": 0.7418624055366824,
+    "birim": "mm",
+    "detay": "kenar çizgisi en çok ust_kenar bölgesinde sapıyor ≈ 0.7 mm (üst çizgi)",
+    "karar": "yok",
+    "esik": 5.0,
+    "hasarli_bolgeler": [],
+    "bolgeler": {
+      "sirt_ust_kose": {
+        "skor": 0.46953771464327376,
+        "kaynak": "üst çizgi",
+        "karar": "yok"
+      },
+      "ust_kenar": {
+        "skor": 0.7418624055366824,
+        "kaynak": "üst çizgi",
+        "karar": "yok"
+      },
+      "agiz_ust_kose": {
+        "skor": 0.31451839900221035,
+        "kaynak": "üst çizgi",
+        "karar": "yok"
+      },
+      "sirt_kenar": {
+        "skor": null,
+        "kaynak": "kenar çok yatık görünüyor",
+        "karar": "hesaplanmadı"
+      },
+      "agiz_kenar": {
+        "skor": null,
+        "kaynak": "kenar çok yatık görünüyor",
+        "karar": "hesaplanmadı"
+      },
+      "alt_kenar": {
+        "skor": null,
+        "kaynak": "kenar çok yatık görünüyor",
+        "karar": "hesaplanmadı"
+      }
+    }
+  },
+  "kose_ucu": {
+    "skor": 4.412057031581148,
+    "birim": "mm",
+    "detay": "köşe ucu en çok agiz_alt_kose bölgesinde eksik ≈ 4.4 mm",
+    "karar": "VAR",
+    "esik": 2.5,
+    "hasarli_bolgeler": [
+      "agiz_alt_kose"
+    ],
+    "bolgeler": {
+      "sirt_alt_kose": {
+        "skor": null,
+        "kaynak": "köşe çok uzak/yatık (1 px = 2.45 mm)",
+        "eksik_mm_guvenilmez": 6.7,
+        "karar": "hesaplanmadı"
+      },
+      "sirt_ust_kose": {
+        "skor": null,
+        "kaynak": "köşe çok uzak/yatık (1 px = 2.18 mm)",
+        "eksik_mm_guvenilmez": 6.0,
+        "karar": "hesaplanmadı"
+      },
+      "agiz_ust_kose": {
+        "skor": 1.5157637149864238,
+        "kaynak": "köşe ucu",
+        "eksik_px": 1.2,
+        "mm_piksel": 1.21,
+        "olmasi_gereken_px": [
+          663.0,
+          415.0
+        ],
+        "karar": "yok"
+      },
+      "agiz_alt_kose": {
+        "skor": 4.412057031581148,
+        "kaynak": "köşe ucu",
+        "eksik_px": 4.8,
+        "mm_piksel": 0.92,
+        "olmasi_gereken_px": [
+          387.8,
+          428.9
+        ],
+        "karar": "VAR"
+      }
+    }
+  },
+  "yuzey": {
+    "skor": 7.895147683848315,
+    "birim": "mm",
+    "detay": "köşede renk değişimi en çok agiz_alt_kose: 7.9 mm",
+    "karar": "VAR",
+    "esik": 5.0,
+    "hasarli_bolgeler": [
+      "agiz_alt_kose"
+    ],
+    "bolgeler": {
+      "sirt_alt_kose": {
+        "skor": null,
+        "kaynak": "uzak köşe (1 px = 1.16 mm)",
+        "karar": "hesaplanmadı"
+      },
+      "sirt_ust_kose": {
+        "skor": null,
+        "kaynak": "uzak köşe (1 px = 1.23 mm)",
+        "karar": "hesaplanmadı"
+      },
+      "agiz_ust_kose": {
+        "skor": 3.765958006833166,
+        "kaynak": "köşe şeridi rengi",
+        "seritler_mm": {
+          "ic": 0.0,
+          "dis": 3.8
+        },
+        "renk_esikleri": {
+          "ic_1": 8.3,
+          "dis_1": 9.5,
+          "ic_2": 8.3,
+          "dis_2": 9.6
+        },
+        "goruntu_tabani": {
+          "ic": 8.3,
+          "dis": 9.5
+        },
+        "karar": "yok"
+      },
+      "agiz_alt_kose": {
+        "skor": 7.895147683848315,
+        "kaynak": "köşe şeridi rengi",
+        "seritler_mm": {
+          "ic": 7.9,
+          "dis": 0.0
+        },
+        "renk_esikleri": {
+          "ic_2": 8.4,
+          "dis_2": 9.5,
+          "ic_3": 8.3,
+          "dis_3": 9.5
+        },
+        "goruntu_tabani": {
+          "ic": 8.3,
+          "dis": 9.5
+        },
+        "karar": "VAR"
+      }
+    }
+  }
+}

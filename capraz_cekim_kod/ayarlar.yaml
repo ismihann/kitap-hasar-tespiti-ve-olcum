@@ -1,0 +1,67 @@
+# ---- Açı grupları (30 Kasım) ----
+# Her grubun çıktısı ayrı klasörde: capraz_cekim_kod/ciktilar/<grup adı>/{kalibrasyon_hizali, kare_medyan, masa_kitap, olcum, hasar}
+# Hepsini sırayla:      python capraz_cekim_kod/hepsini_calistir.py
+# Tek grup, tek adım:   python capraz_cekim_kod/adimlar/a05_olcum.py --grup aci_47_derece
+# --grup yazılmazsa "calisma_grubu" kullanılır.
+# "acilar" yazılmazsa girdi klasöründeki tüm çekimler alınır.
+# Yeni çekimlerde (capraz_cek3) ters olanlar olcum.json'dan okunur; köşe isimleri otomatik.
+calisma_grubu: aci_58_derece
+
+gruplar:
+  aci_58_derece:              # 25 Kasım, sistem bu çekimlerle ayarlandı (~58°, ~63 cm)
+    girdi: capraz_cekim2
+    acilar: [aci14_beyaz, aci15_beyaz, aci16_beyaz, aci17_mor, aci18_mor, aci19_mor,
+             aci20_turkuaz, aci21_turkuaz, aci22_turkuaz, aci23_beyaz, aci24_beyaz, aci25_beyaz,
+             aci26_mor, aci27_mor, aci28_mor, aci29_turkuaz, aci30_turkuaz, aci31_turkuaz]
+  aci_47_derece:              # 30 Kasım, 45.6-48.7°, 60-66 cm
+    girdi: capraz_cekim3/grup_47
+  aci_57_derece:              # 30 Kasım, 56.1-57.5°, 60-63 cm
+    girdi: capraz_cekim3/grup_57
+  aci_59_derece:              # 30 Kasım, 58.2-59.6°, 63-66 cm
+    girdi: capraz_cekim3/grup_59
+  aci_70_derece:              # 30 Kasım, 69.5-71.3°, 56-59 cm
+    girdi: capraz_cekim3/grup_70
+
+
+# Ölçüm düzeltmesi (26 Kasım): boy 3 kitapta da ~%1.9 fazla çıkıyordu (beyaz +4.3, mor +5.0, turkuaz +4.6 mm).
+# boy_carpan = gerçek / sistem ortalaması (238/242.3, 251/256.0, 241/245.6) = 0.9813
+# 3 kitaba bakılarak bulundu -> YENİ kitaplarla doğrulanmalı. Kapatmak için hepsini 1.0 / 0.0 yap.
+# En için düzeltme yok (fark ±2 mm, yön kitaba göre değişiyor).
+# Kalınlık için düzeltme yok (beyaz/turkuaz +2.8, mor +0.4: kapak rengine bağlı görünüyor, sabit değil).
+olcum_duzeltme:
+  en_carpan: 1.0
+  boy_carpan: 0.9813
+  kalinlik_ekle_mm: 0.0
+
+hasar_esikleri:
+  kose_kenar: 5.0     # mm, kenar çizgisinin cetvelden sapması (geçici)
+  kose_ucu: 2.5       # mm, köşe ucunun olması gereken yerden eksikliği (26 Kasım, 3 kitaba bakılarak; yeni kitaplarla doğrulanacak)
+  yuzey: 5.0          # mm (uzunluk eşiği; renk eşiği aşağıda görüntüye göre), köşeden itibaren kenar şeridinde rengi değişmiş uzunluk (26 Kasım; sağlam köşeler 0, hasarlı turkuaz 7.8-10.8)
+
+# Yüzey renk eşiği tamamen görüntüye göre (30 Kasım, elle taban yok):
+#   eşik = max(bu fotoğraftaki kenar eşiklerinin %taban_yuzdelik'i, kenarın ortancası + k * gürültü)
+# 5 açı grubu birlikte: k=8, %90 -> 64/78 bulundu, 12 yanlış alarm; hatalar açılara eşit dağılıyor
+# (eski elle taban 4.5/10.5: 66/78, 13 yanlış alarm ama 58° dışında belirgin kötü)
+yuzey_uyarlamali:
+  k: 8.0
+  taban_yuzdelik: 90
+
+# Burkulma eşiği görüntüye göre (30 Kasım): eşik = bölge skorlarının ortancası + k * gürültü
+# (sabit 3.0 mm artık kullanılmıyor). 54 çekimde k >= 10: turkuazdaki 4 yanlış alarm kalkıyor.
+burkulma_uyarlamali:
+  k: 10.0
+
+# Köşe isimleri: görüntüdeki K0, K1, K2, K3 kitabın hangi köşesi?
+# K0 = görüntüde uzak-sol, K1 = uzak-sağ, K2 = yakın-sağ, K3 = yakın-sol (a05 sırası)
+# 25 Kasım çekimlerinde sırt hep uzak kenarda (kameraya sayfalar bakıyor).
+#   Üst kapak: kitabın üstü görüntünün SAĞINDA  -> varsayilan
+#   Alt kapak (ters): kitabın üstü görüntünün SOLUNDA -> aşağıdaki satırlar
+# Kontrol: bolgeler.jpg'de K0..K3 etiketleri.
+kose_isimleri:
+  varsayilan: [sirt_alt, sirt_ust, agiz_ust, agiz_alt]    # K0, K1, K2, K3
+  aci16_beyaz:   [sirt_ust, sirt_alt, agiz_alt, agiz_ust]
+  aci19_mor:     [sirt_ust, sirt_alt, agiz_alt, agiz_ust]
+  aci22_turkuaz: [sirt_ust, sirt_alt, agiz_alt, agiz_ust]
+  aci25_beyaz:   [sirt_ust, sirt_alt, agiz_alt, agiz_ust]
+  aci28_mor:     [sirt_ust, sirt_alt, agiz_alt, agiz_ust]
+  aci31_turkuaz: [sirt_ust, sirt_alt, agiz_alt, agiz_ust]

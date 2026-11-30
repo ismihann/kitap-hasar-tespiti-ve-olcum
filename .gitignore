@@ -1,0 +1,14 @@
+# Büyük veri ve arşiv
+vision/
+ARSIV/
+
+# Çıktıların ara adımları (sonuçlar yüklenir, bunlar yüklenmez)
+capraz_cekim_kod/ciktilar/*/kalibrasyon_hizali/
+capraz_cekim_kod/ciktilar/*/kare_medyan/
+capraz_cekim_kod/ciktilar/*/masa_kitap/
+
+# Ortam ve geçici dosyalar
+.venv/
+.vscode/
+__pycache__/
+*.pyc

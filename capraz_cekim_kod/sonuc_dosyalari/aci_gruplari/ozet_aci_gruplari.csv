@@ -1,0 +1,6 @@
+﻿grup,cekim,en_ort_fark,en_max_hata,boy_ort_fark,boy_max_hata,kalinlik_ort_fark,kalinlik_max_hata,TP,FN,FP,TN,bulunan,kesinlik_%,duyarlilik_%
+aci_58_derece,18,-0.3,2.7,-0.0,0.6,2.0,3.1,23,3,4,114,23/26,85,88
+aci_47_derece,9,-0.1,1.9,0.7,1.2,1.7,3.1,9,4,0,59,9/13,100,69
+aci_57_derece,9,2.4,4.9,1.3,1.7,1.9,3.6,11,2,3,56,11/13,79,85
+aci_59_derece,9,3.3,7.3,1.5,2.2,2.1,3.7,10,3,1,58,10/13,91,77
+aci_70_derece,9,-1.6,14.4,1.5,3.1,2.1,3.6,11,2,0,59,11/13,100,85

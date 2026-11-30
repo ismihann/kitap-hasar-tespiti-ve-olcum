@@ -1,0 +1,6 @@
+﻿yontem,aci_47_derece_bulunan,aci_47_derece_yanlis,aci_57_derece_bulunan,aci_57_derece_yanlis,aci_58_derece_bulunan,aci_58_derece_yanlis,aci_59_derece_bulunan,aci_59_derece_yanlis,aci_70_derece_bulunan,aci_70_derece_yanlis,toplam_bulunan,yanlis_alarm,toplam_hata
+"simdiki (sabit taban 4.5/10.5, k8, burkulma 3.0)",7/13,3,11/13,3,25/26,1,11/13,1,12/13,5,66/78,13,25
+"goruntuye gore taban p50, k8, burkulma 3.0",11/13,6,11/13,6,23/26,5,11/13,4,12/13,4,68/78,25,35
+"goruntuye gore taban p75, k8, burkulma 3.0",10/13,4,11/13,5,23/26,5,10/13,2,12/13,3,66/78,19,31
+"goruntuye gore taban p90, k8, burkulma 3.0",9/13,2,11/13,4,23/26,5,10/13,1,11/13,0,64/78,12,26
+"goruntuye gore taban p90, k8, burkulma goruntuye gore (med+6MAD)",9/13,1,11/13,5,23/26,5,10/13,1,11/13,0,64/78,12,26
