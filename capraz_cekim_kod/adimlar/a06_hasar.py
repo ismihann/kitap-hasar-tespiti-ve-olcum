@@ -22,7 +22,7 @@ import yaml
 
 # ---- Yollar ve ayarlar ----
 KOD_KLASORU = Path(__file__).resolve().parent.parent
-from araclar.grup import GIRDI as GRUP_GIRDI, CIKTILAR, ACILAR as GRUP_ACILAR, kose_isimleri
+from araclar.grup import GIRDI as GRUP_GIRDI, CIKTILAR, ACILAR as GRUP_ACILAR, kose_isimleri, KALIBRASYON
 MEDYAN = CIKTILAR / "kare_medyan"
 MASA_KITAP = CIKTILAR / "masa_kitap"
 OLCUM = CIKTILAR / "olcum"
@@ -30,7 +30,7 @@ CIKTI = CIKTILAR / "hasar"
 
 ayarlar = yaml.safe_load((KOD_KLASORU / "ayarlar.yaml").read_text(encoding="utf-8")) or {}
 ACILAR = GRUP_ACILAR
-kamera = json.loads((KOD_KLASORU / "veri" / "kalibrasyon.json").read_text(encoding="utf-8"))["rgb"]
+kamera = json.loads(KALIBRASYON.read_text(encoding="utf-8"))["rgb"]      # grubun çözünürlüğüne göre
 
 # Eşikler: ayarlar.yaml'da "hasar_esikleri" varsa onlar, yoksa bu başlangıç değerleri
 ESIKLER = {"burkulma": 3.0, "ezilme": 2.0, "kose_kenar": 50.0, "kose_ucu": 2.5, "yuzey": 5.0}
@@ -110,8 +110,9 @@ def harita_ciz(rgb, harita, sinir=10.0):
 tum_tahminler = {"tarih": datetime.now().isoformat(timespec="seconds"), "esikler": ESIKLER, "acilar": {}}
 isinlar = None
 for aci in ACILAR:
-    if isinlar is None:
-        isinlar = piksel_isinlari(kamera, 1280, 720)
+    if isinlar is None:                                   # görüntü boyutu dosyadan (eskiden 1280x720 sabitti)
+        h, w = resim_oku(MEDYAN / aci / "rgb.png").shape[:2]
+        isinlar = piksel_isinlari(kamera, w, h)
     kitap = kitap_verisini_yukle(aci, isinlar)
     hedef = CIKTI / aci
     hedef.mkdir(parents=True, exist_ok=True)

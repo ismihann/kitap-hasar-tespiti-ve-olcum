@@ -34,6 +34,8 @@ def sonuc(skor=None, birim="", detay="", harita=None, bolgeler=None):
 import cv2
 import numpy as np
 
+from araclar.grup import ipx, alan
+
 
 def bos_hesaba_katmadan_blur(harita, gecerli, kare):
     """Sadece geçerli pikselleri kullanarak komşu ortalaması (boş/güvenilmez pikseller ortalamaya girmez)."""
@@ -44,7 +46,7 @@ def bos_hesaba_katmadan_blur(harita, gecerli, kare):
     return toplam / np.maximum(sayi, 1e-6)
 
 
-def kenar_payini_olc(sapma, kapak_maske, gecerli, serit_px=3, en_az=6, en_fazla=20, guvenlik_px=3,
+def kenar_payini_olc(sapma, kapak_maske, gecerli, serit_px=ipx(3), en_az=ipx(6), en_fazla=ipx(20), guvenlik_px=ipx(3),
                      tolerans=1.3, en_az_fark_mm=0.1):
     """
     Kapağın kenarındaki bulanık şeridin genişliğini HER GÖRÜNTÜDE kendisi ölçer.
@@ -57,12 +59,13 @@ def kenar_payini_olc(sapma, kapak_maske, gecerli, serit_px=3, en_az=6, en_fazla=
        ("normal seviyeye indi" = normalin 1.3 katından ya da normal + 0.1 mm'den küçük, hangisi büyükse)
        Bulunamazsa en_fazla (bu durumda görüntü kenarda çok bulanık demektir)
     Dönüş: (kenar payı px, şerit tablosu)
+    (Piksel sayıları 720p için; 1440p'de ipx/alan ile 2 / 4 katı.)
     """
     kenara_uzaklik = cv2.distanceTransform(kapak_maske, cv2.DIST_L2, 5)
-    fark = sapma - bos_hesaba_katmadan_blur(sapma, gecerli & (kenara_uzaklik >= 3), 21)
+    fark = sapma - bos_hesaba_katmadan_blur(sapma, gecerli & (kenara_uzaklik >= ipx(3)), ipx(21))
     titreme = np.abs(fark)
 
-    ic = gecerli & (kenara_uzaklik >= 40)
+    ic = gecerli & (kenara_uzaklik >= ipx(40))
     normal = float(np.median(titreme[ic]))
 
     sinir = max(tolerans * normal, normal + en_az_fark_mm)
@@ -70,7 +73,7 @@ def kenar_payini_olc(sapma, kapak_maske, gecerli, serit_px=3, en_az=6, en_fazla=
     pay = en_fazla
     for bas in range(0, en_fazla + 1, serit_px):
         serit = gecerli & (kenara_uzaklik >= bas) & (kenara_uzaklik < bas + serit_px)
-        if serit.sum() < 50:
+        if serit.sum() < alan(50):
             continue
         deger = float(np.median(titreme[serit]))
         tablo.append((bas, deger))

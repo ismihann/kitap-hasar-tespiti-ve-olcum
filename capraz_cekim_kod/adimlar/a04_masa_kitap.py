@@ -20,16 +20,19 @@ import yaml
 
 # ---- Yollar ve ayarlar ----
 KOD_KLASORU = Path(__file__).resolve().parent.parent
-from araclar.grup import GIRDI as GRUP_GIRDI, CIKTILAR, ACILAR as GRUP_ACILAR, kose_isimleri
+from araclar.grup import GIRDI as GRUP_GIRDI, CIKTILAR, ACILAR as GRUP_ACILAR, kose_isimleri, KALIBRASYON, ipx
 GIRDI = CIKTILAR / "kare_medyan"
 CIKTI = CIKTILAR / "masa_kitap"
 
 ayarlar = yaml.safe_load((KOD_KLASORU / "ayarlar.yaml").read_text(encoding="utf-8")) or {}
 ACILAR = GRUP_ACILAR
-kalibrasyon = json.loads((KOD_KLASORU / "veri" / "kalibrasyon.json").read_text(encoding="utf-8"))
+kalibrasyon = json.loads(KALIBRASYON.read_text(encoding="utf-8"))      # grubun çözünürlüğüne göre (araclar/grup.py)
 
-ACMA_CEKIRDEK = 25        # 3. adım: kabloları/tripodları silmek için (piksel)
-GUVENLI_PAY = 15          # 3. adım: masa kenarından içeri çekme (piksel)
+# Piksel ayarları 720p için yazıldı; ipx() 1440p'de 2 ile çarpar (araclar/grup.py)
+ACMA_CEKIRDEK = ipx(25)   # 3. adım: kabloları/tripodları silmek için (piksel)
+GUVENLI_PAY = ipx(15)     # 3. adım: masa kenarından içeri çekme (piksel)
+ACMA_KUCUK = ipx(7)       # 6. adım: kitap maskesindeki kırıntıları silme
+KAPAMA = ipx(15)          # 6. adım: kitap maskesindeki boşlukları kapatma
 RANSAC_ESIK_MM = 5.0      # 4. adım: düzleme ne kadar yakın "uyar" sayılır
 KITAP_MIN_MM = 10.0       # 6. adım: masadan en az bu kadar yüksek
 KITAP_MAX_MM = 150.0      # 6. adım: masadan en fazla bu kadar yüksek
@@ -39,12 +42,20 @@ def daire(boyut):
     return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (boyut, boyut))
 
 
-def en_buyuk_parca(maske):
-    """Maskedeki en büyük bağlı beyaz bölgeyi döndürür."""
+def en_buyuk_parca(maske, gecerli=None):
+    """Maskedeki en büyük bağlı beyaz bölgeyi döndürür.
+    gecerli verilirse (ör. depth > 0): büyüklük sadece geçerli piksellerle sayılır.
+    (14 Aralık: 80 cm'den çekilen v2_aci_59'da masa ile arkadaki uzak koyu bir bölge neredeyse aynı alandaydı,
+     bazen uzaktaki seçiliyordu -> masa düzlemi duvara oturuyordu. Masanın derinliği var, uzaktakinin çoğunun yok.
+     v1'in 73 çekiminde seçim değişmiyor.)"""
     sayi, etiket, istatistik, _ = cv2.connectedComponentsWithStats(maske)
     if sayi <= 1:
         return np.zeros_like(maske)
-    en_buyuk = 1 + np.argmax(istatistik[1:, cv2.CC_STAT_AREA])
+    if gecerli is None:
+        en_buyuk = 1 + np.argmax(istatistik[1:, cv2.CC_STAT_AREA])
+    else:
+        sayac = np.bincount(etiket[gecerli].ravel(), minlength=sayi)
+        en_buyuk = 1 + np.argmax(sayac[1:])
     return np.where(etiket == en_buyuk, 255, 0).astype(np.uint8)
 
 
@@ -76,7 +87,7 @@ for aci in ACILAR:
 
     # 3) Kaba masa maskesi: açma -> en büyük parça -> kenardan içeri çek
     acik = cv2.morphologyEx(koyu, cv2.MORPH_OPEN, daire(ACMA_CEKIRDEK))
-    kaba_masa = cv2.erode(en_buyuk_parca(acik), daire(GUVENLI_PAY))
+    kaba_masa = cv2.erode(en_buyuk_parca(acik, depth > 0), daire(GUVENLI_PAY))     # derinliği olan en büyük koyu bölge
 
     # 4) RANSAC: kaba masadaki (depth'i olan) noktalardan masa düzlemi
     noktalar = nokta_bulutu(depth, isinlar)               # (h, w, 3) mm
@@ -101,7 +112,7 @@ for aci in ACILAR:
     #    c) açma -> masanın üstünde duran en büyük parça -> kapama -> delik doldurma
     #       (parçayı masa bölgesiyle KESMİYORUZ; kitabın uzak kenarı bu bölgenin dışına taşabilir.
     #        Bunun yerine çoğunlukla masa bölgesinde duran parçalar arasından en büyüğünü seçiyoruz.)
-    acik = cv2.morphologyEx(yuksek, cv2.MORPH_OPEN, daire(7))
+    acik = cv2.morphologyEx(yuksek, cv2.MORPH_OPEN, daire(ACMA_KUCUK))
     sayi, etiket, istatistik, _ = cv2.connectedComponentsWithStats(acik)
     en_iyi, en_iyi_alan = 0, 0
     for i in range(1, sayi):
@@ -111,7 +122,7 @@ for aci in ACILAR:
         if masada_orani > 0.5 and alan > en_iyi_alan:
             en_iyi, en_iyi_alan = i, alan
     kitap = np.where(etiket == en_iyi, 255, 0).astype(np.uint8)
-    kitap = cv2.morphologyEx(kitap, cv2.MORPH_CLOSE, daire(15))
+    kitap = cv2.morphologyEx(kitap, cv2.MORPH_CLOSE, daire(KAPAMA))
     konturlar, _ = cv2.findContours(kitap, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     kitap_maske = np.zeros((h, w), np.uint8)
     cv2.fillPoly(kitap_maske, [max(konturlar, key=cv2.contourArea)], 255)

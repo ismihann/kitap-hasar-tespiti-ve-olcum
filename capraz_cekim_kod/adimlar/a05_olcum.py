@@ -25,21 +25,27 @@ import yaml
 
 # ---- Yollar ve ayarlar ----
 KOD_KLASORU = Path(__file__).resolve().parent.parent
-from araclar.grup import GIRDI as GRUP_GIRDI, CIKTILAR, ACILAR as GRUP_ACILAR, kose_isimleri
+from araclar.grup import GIRDI as GRUP_GIRDI, CIKTILAR, ACILAR as GRUP_ACILAR, kose_isimleri, KALIBRASYON, px, ipx, tek
 MEDYAN = CIKTILAR / "kare_medyan"
 MASA_KITAP = CIKTILAR / "masa_kitap"
 CIKTI = CIKTILAR / "olcum"
 
 ayarlar = yaml.safe_load((KOD_KLASORU / "ayarlar.yaml").read_text(encoding="utf-8")) or {}
 ACILAR = GRUP_ACILAR
-kamera = json.loads((KOD_KLASORU / "veri" / "kalibrasyon.json").read_text(encoding="utf-8"))["rgb"]
+kamera = json.loads(KALIBRASYON.read_text(encoding="utf-8"))["rgb"]      # grubun çözünürlüğüne göre
 
 KAPAK_PAYI_MM = 10.0      # 1) kitabın tepesinden en fazla bu kadar aşağısı "kapak adayı"
 KAPAK_RANSAC_MM = 3.0     # 1) kapak düzlemine uyma eşiği
-KENAR_BANDI_PX = 12       # 3) kaba kenarın iki yanında RGB kenarı arama genişliği
-ICERI_ARA_PX = 8          # 3) RGB kenarı kaba kenarın en fazla bu kadar içinde aranır
-DISARI_ARA_PX = 20        # 3) ... ve en fazla bu kadar dışında (iç tarafı kapağa benzemeyen çizgiler elenir)
-EN_AZ_KENAR_PIKSELI = 40  # 3) bundan az RGB kenar pikseli bulunursa kaba kenar kullanılır
+# Piksel ayarları 720p için yazıldı; px()/ipx() 1440p'de 2 ile çarpar (araclar/grup.py)
+KENAR_BANDI_PX = px(12)       # 3) kaba kenarın iki yanında RGB kenarı arama genişliği
+ICERI_ARA_PX = px(8)          # 3) RGB kenarı kaba kenarın en fazla bu kadar içinde aranır
+DISARI_ARA_PX = px(20)        # 3) ... ve en fazla bu kadar dışında (iç tarafı kapağa benzemeyen çizgiler elenir)
+EN_AZ_KENAR_PIKSELI = px(40)  # 3) bundan az RGB kenar pikseli bulunursa kaba kenar kullanılır
+DOGRU_ESIK_PX = px(1.5)       # 3) RGB kenar piksellerine doğru uydururken uyma eşiği
+KABA_DOGRU_ESIK_PX = px(2.0)  # 3) maske sınırına doğru uydururken uyma eşiği
+KABA_EN_AZ_NOKTA = px(30)     # 3) bir kenarda bundan az sınır noktası varsa eski yöntem
+KABA_EN_FAZLA_KAYMA = px(80)  # 3) yeni köşe kutudan bundan fazla uzaksa eski yöntem
+KAPAK_ACMA, KAPAK_KAPAMA = ipx(5), ipx(15)   # 1) kapak maskesi temizliği
 EN_YAKIN_MM = 500        # Kinect NFOV bu mesafenin altında güvenilmez -> uyarı
 # Ölçüm düzeltmesi (ayarlar.yaml "olcum_duzeltme"): sistematik hatayı gidermek için çarpan / eklenti
 DUZELTME = {"en_carpan": 1.0, "boy_carpan": 1.0, "kalinlik_ekle_mm": 0.0}
@@ -83,12 +89,12 @@ def kaba_dortgen(maske):
     dogrular = []
     for j in range(4):
         Q = P[atama == j]
-        if len(Q) < 30:
+        if len(Q) < KABA_EN_AZ_NOKTA:
             return eski
-        dogru, _ = kenara_dogru_uydur(Q, esik_px=2.0)
+        dogru, _ = kenara_dogru_uydur(Q, esik_px=KABA_DOGRU_ESIK_PX)
         dogrular.append(dogru)
     yeni = siraya_koy(np.array([dogru_kesisimi(dogrular[i - 1], dogrular[i]) for i in range(4)]))
-    if np.linalg.norm(yeni - kutu, axis=1).max() > 80 or not cv2.isContourConvex(yeni.astype(np.float32)):
+    if np.linalg.norm(yeni - kutu, axis=1).max() > KABA_EN_FAZLA_KAYMA or not cv2.isContourConvex(yeni.astype(np.float32)):
         return eski                                          # güvenlik: saçma sonuç -> eski yöntem
     return yeni if maske_uyumu(yeni, maske) >= maske_uyumu(eski, maske) else eski
 
@@ -107,7 +113,7 @@ def maske_uyumu(kose, maske):
     return (a & b).sum() / max((a | b).sum(), 1)
 
 
-def kenara_dogru_uydur(noktalar, esik_px=1.5, deneme=200, tohum=0):
+def kenara_dogru_uydur(noktalar, esik_px=DOGRU_ESIK_PX, deneme=200, tohum=0):
     """
     Noktalara RANSAC ile doğru uydurur (bantta başka çizgiler de olabilir: kapak üstündeki baskı vb.).
     Döndürür: (nokta, yön), uyan noktaların maskesi.
@@ -142,7 +148,7 @@ def kenarlari_rgb_ile_hassaslastir(gri, kose, renkli=None):
     Birden fazla aday çizgi varsa: iç tarafı kapağa benzemeyenler elenir, kalanlardan en dıştaki seçilir.
     Komşu doğruların kesişimi = yeni köşeler.
     """
-    yumusak = cv2.GaussianBlur(gri, (5, 5), 0)
+    yumusak = cv2.GaussianBlur(gri, (tek(5), tek(5)), 0)
     kenarlar = cv2.Canny(yumusak, 40, 120)
     gx = cv2.Sobel(yumusak, cv2.CV_32F, 1, 0)               # parlaklık değişiminin yönü (gradyan)
     gy = cv2.Sobel(yumusak, cv2.CV_32F, 0, 1)
@@ -160,7 +166,7 @@ def kenarlari_rgb_ile_hassaslastir(gri, kose, renkli=None):
                           b + DISARI_ARA_PX * disari, a + DISARI_ARA_PX * disari])
         cv2.fillPoly(bant, [np.round(serit).astype(np.int32)], 255)
         for k in (a, b):                                     # köşelerin hemen yanını alma
-            cv2.circle(bant, tuple(np.round(k).astype(int)), 2 * KENAR_BANDI_PX, 0, -1)
+            cv2.circle(bant, tuple(np.round(k).astype(int)), int(round(2 * KENAR_BANDI_PX)), 0, -1)
         ys, xs = np.nonzero((kenarlar > 0) & (bant > 0))
         # gradyan kenara dik olmalı (yani kenar piksel çizgisi kaba kenara paralel olmalı)
         g = np.column_stack([gx[ys, xs], gy[ys, xs]])
@@ -196,9 +202,9 @@ def kenarlari_rgb_ile_hassaslastir(gri, kose, renkli=None):
     yeni[kayma > 3 * KENAR_BANDI_PX] = kose[kayma > 3 * KENAR_BANDI_PX]
     return yeni, kaynak
 
-def ic_taraf_kapak_mi(renkli, dogru, a, b, merkez, serit=(3, 7), ref=(15, 30), adim=20):
+def ic_taraf_kapak_mi(renkli, dogru, a, b, merkez, serit=(ipx(3), ipx(7)), ref=(ipx(15), ipx(30)), adim=20):
     """Aday kenar çizgisinin iç tarafı kapağın rengine, dış tarafından daha mı yakın?
-    Kapağın rengi: kaba kenarın 15-30 px içerisi (kenarın orta kısmı boyunca)."""
+    Kapağın rengi: kaba kenarın 15-30 px (720p) içerisi (kenarın orta kısmı boyunca)."""
     (p, v) = dogru
     v = v / np.linalg.norm(v)
     n = np.array([-v[1], v[0]])
@@ -264,8 +270,8 @@ for aci in ACILAR:
     kapak_maske = np.zeros((h, w), np.uint8)
     satir, sutun = np.nonzero(aday)
     kapak_maske[satir[uyan], sutun[uyan]] = 255
-    kapak_maske = cv2.morphologyEx(kapak_maske, cv2.MORPH_OPEN, daire(5))
-    kapak_maske = cv2.morphologyEx(kapak_maske, cv2.MORPH_CLOSE, daire(15))
+    kapak_maske = cv2.morphologyEx(kapak_maske, cv2.MORPH_OPEN, daire(KAPAK_ACMA))
+    kapak_maske = cv2.morphologyEx(kapak_maske, cv2.MORPH_CLOSE, daire(KAPAK_KAPAMA))
     kontur = max(cv2.findContours(kapak_maske, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0],
                  key=cv2.contourArea)
     kapak_maske[:] = 0

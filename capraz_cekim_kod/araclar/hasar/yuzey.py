@@ -17,14 +17,17 @@ import numpy as np
 from araclar.kenar_cizgisi import kenar_noktalari, cetvel_uydur, paralel_cizgiyi_ayikla
 from araclar.geometri import isin_duzlem_kesisimi
 from araclar.hasar.ortak import sonuc
+from araclar.grup import OLCEK, px, alan
 
 ORTA_BAS, ORTA_SON = 0.15, 0.85
-EN_AZ_YAN_PIKSEL = 3000
-# şerit adı: kenardan uzaklıklar (px; + içeri, - dışarı)
+EN_AZ_YAN_PIKSEL = alan(3000)   # (720p: 3000 piksel)
+YAN_DERINLIK_PX = px(150)       # (720p: 150)
+# şerit adı: kenardan uzaklıklar (px; + içeri, - dışarı). 720p için yazıldı; 1440p'de 2 ile çarpılır (aynı mm).
 SERITLER = {
-    "ic": (1.5, 2.0, 2.5, 3.0, 3.5),
-    "dis": (-1.0, -1.5, -2.0, -2.5, -3.0),
+    "ic": tuple(px(k) for k in (1.5, 2.0, 2.5, 3.0, 3.5)),
+    "dis": tuple(px(k) for k in (-1.0, -1.5, -2.0, -2.5, -3.0)),
 }
+ORNEK_ADIM_PX = px(1.0)         # kenar boyunca örnekleme adımı (720p: 1 px)
 # Renk eşiği TAMAMEN görüntüye göre (30 Kasım; elle taban yok, açıdan bağımsız):
 #   kenar eşiği  = o kenarın ortasındaki dE ortancası + K * gürültü     (gürültü = 1.4826 * MAD)
 #   görüntü tabanı = bu fotoğraftaki tüm ölçülen kenarların eşiklerinin %TABAN_YUZDELIK'i (iç / dış ayrı)
@@ -44,10 +47,11 @@ try:
 except Exception:
     pass
 KOSE_MM = 12.0                  # köşeden itibaren bakılan uzunluk
-UC_ATLA_PX = 4.0                # köşenin en ucu atlanır
+UC_ATLA_PX = px(4.0)            # köşenin en ucu atlanır (720p: 4 px)
 L_AGIRLIK = 0.5                 # parlaklık farkının ağırlığı (gölgeye karşı)
-EN_FAZLA_MM_PIKSEL = 1.8        # kenar boyunca 1 px bundan fazla mm ise o kenar kullanılmaz
-YAKIN_KOSE_MM_PIKSEL = 1.0      # köşenin en az bir kenarında 1 px bundan az mm olmalı (uzak köşeler ölçülmez)
+# mm/px sınırları 720p için; OLCEK'e bölünür -> 1440p'de aynı köşeler ölçülür (aynı geometri)
+EN_FAZLA_MM_PIKSEL = 1.8 / OLCEK        # kenar boyunca 1 px bundan fazla mm ise o kenar kullanılmaz
+YAKIN_KOSE_MM_PIKSEL = 1.0 / OLCEK      # köşenin en az bir kenarında 1 px bundan az mm olmalı (uzak köşeler ölçülmez)
 
 
 def _kesisim(c1, c2):
@@ -86,7 +90,7 @@ def yuzey(kitap):
             n = -n
         t = ((Py - a) @ (b - a)) / np.linalg.norm(b - a) ** 2
         d = (Py - a) @ n
-        yan_gorunuyor = ((t > 0) & (t < 1) & (d > 0) & (d < 150)).sum() >= EN_AZ_YAN_PIKSEL
+        yan_gorunuyor = ((t > 0) & (t < 1) & (d > 0) & (d < YAN_DERINLIK_PX)).sum() >= EN_AZ_YAN_PIKSEL
         tl, nok = kenar_noktalari(lab8, a, b, n, 2 if yan_gorunuyor else 1)
         nok = nok.copy()
         nok[(tl < ORTA_BAS) | (tl > ORTA_SON)] = np.nan
@@ -125,7 +129,7 @@ def yuzey(kitap):
             if mmpx > EN_FAZLA_MM_PIKSEL:
                 continue
             n = disari[j]
-            sler = np.arange(0, boy, 1.0)                                   # köşeden kenar boyunca (px)
+            sler = np.arange(0, boy, ORNEK_ADIM_PX)                         # köşeden kenar boyunca (px)
             kose_bolum = (sler >= UC_ATLA_PX) & (sler <= KOSE_MM / mmpx)
             for serit, ofsetler in SERITLER.items():
                 profil = []

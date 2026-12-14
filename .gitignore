@@ -12,3 +12,8 @@ capraz_cekim_kod/ciktilar/*/masa_kitap/
 .vscode/
 __pycache__/
 *.pyc
+
+# v2 (1440p) kontrol resimleri çok büyük (~125 MB); sonuçlar json dosyalarında.
+# Örnek resimler README için gorseller/ klasörüne ayrıca konur.
+capraz_cekim_kod/ciktilar/v2_*/olcum/**/*.jpg
+capraz_cekim_kod/ciktilar/v2_*/hasar/**/*.jpg

@@ -4,7 +4,8 @@
 # Tek grup, tek adım:   python capraz_cekim_kod/adimlar/a05_olcum.py --grup aci_47_derece
 # --grup yazılmazsa "calisma_grubu" kullanılır.
 # "acilar" yazılmazsa girdi klasöründeki tüm çekimler alınır.
-# Yeni çekimlerde (capraz_cek3) ters olanlar olcum.json'dan okunur; köşe isimleri otomatik.
+# "cozunurluk" yazılmazsa 720 (v1). capraz_cek4 çekimleri için 1440.
+# Yeni çekimlerde (capraz_cek3/4) ters olanlar olcum.json'dan okunur; köşe isimleri otomatik.
 calisma_grubu: aci_58_derece
 
 gruplar:
@@ -21,6 +22,19 @@ gruplar:
     girdi: capraz_cekim3/grup_59
   aci_70_derece:              # 30 Kasım, 69.5-71.3°, 56-59 cm
     girdi: capraz_cekim3/grup_70
+
+  # ---- v2: 1440p (2560x1440) çekimler, capraz_cek4.py, 4 Aralık ----
+  # cozunurluk: 1440 -> veri/kalibrasyon_1440p.json kullanılır, piksel ayarları 2 ile çarpılır.
+  # (cozunurluk yazılmayan gruplar 720p'dir: v1)
+  v2_aci_50_derece:           # 48.2-50.7°, 62-67 cm (mor 4 çekim: aci78-81)
+    girdi: capraz_cekim4/grup_50
+    cozunurluk: 1440
+  v2_aci_55_derece:           # 53.6-56.0°, 55-57 cm
+    girdi: capraz_cekim4/grup_55
+    cozunurluk: 1440
+  v2_aci_59_derece:           # 57.3-60.3°, 80-83 cm (diğerlerinden uzak)
+    girdi: capraz_cekim4/grup_59
+    cozunurluk: 1440
 
 
 # Ölçüm düzeltmesi (26 Kasım): boy 3 kitapta da ~%1.9 fazla çıkıyordu (beyaz +4.3, mor +5.0, turkuaz +4.6 mm).
