@@ -17,15 +17,17 @@ import numpy as np
 from araclar.kenar_cizgisi import kenar_noktalari, cetvel_uydur, paralel_cizgiyi_ayikla
 from araclar.geometri import isin_duzlem_kesisimi
 from araclar.hasar.ortak import sonuc
+from araclar.grup import OLCEK, px, ipx, alan, gauss
 
 ORTA_BAS, ORTA_SON = 0.15, 0.85   # cetvel, kenarın bu aralığındaki noktalardan uydurulur (uçlar hariç)
-EN_AZ_YAN_PIKSEL = 3000           # kose_kenar.py ile aynı: yan yüz görünüyor mu?
+EN_AZ_YAN_PIKSEL = alan(3000)     # kose_kenar.py ile aynı: yan yüz görünüyor mu? (720p: 3000)
+YAN_DERINLIK_PX = px(150)         # (720p: 150)
 RENK_FARKI = 20.0                 # bu kadar Lab farkı = belirgin kenar (kenar_noktalari ile aynı)
-TARAMA_IC, TARAMA_DIS = 60, 8     # P'den içeri 60 px (~5 cm), dışarı 8 px taranır
+TARAMA_IC, TARAMA_DIS = px(60), px(8)   # P'den içeri 60 px (~5 cm), dışarı 8 px taranır (720p; 1440p'de 120 / 16)
                                   # (30 Kasım: eskiden 15 px'ti; ~2 cm'den büyük kopmuş köşe aralığın dışında kalıp
                                   #  "ölçülemedi" sayılıyordu -> en bariz hasar kaçıyordu)
-ADIM = 0.5                        # tarama adımı (px)
-EN_FAZLA_MM_PIKSEL = 1.3          # köşede 1 px bundan fazla mm ediyorsa köşe çok uzak/yatık -> ölçülmez (kose_kenar ile aynı)
+ADIM = px(0.5)                    # tarama adımı (px; 720p: 0.5)
+EN_FAZLA_MM_PIKSEL = 1.3 / OLCEK  # köşede 1 px bundan fazla mm ediyorsa köşe çok uzak/yatık -> ölçülmez (kose_kenar ile aynı)
 
 
 def _kesisim(c1, c2):
@@ -49,7 +51,7 @@ def _renk_oku(lab, noktalar):
 def kose_ucu(kitap):
     K = np.asarray(kitap["koseler_piksel"], dtype=float)
     merkez_2d = K.mean(axis=0)
-    lab = cv2.cvtColor(cv2.GaussianBlur(kitap["rgb"], (3, 3), 0), cv2.COLOR_BGR2LAB).astype(np.float32)
+    lab = cv2.cvtColor(gauss(kitap["rgb"], 3), cv2.COLOR_BGR2LAB).astype(np.float32)
     kapak_n, kapak_m = np.asarray(kitap["kapak_normal"]), np.asarray(kitap["kapak_merkez"])
 
     yan = (kitap["kitap_maske"] > 0) & (kitap["kapak_maske"] == 0)
@@ -66,7 +68,7 @@ def kose_ucu(kitap):
             n = -n
         t = ((P_yan - a) @ (b - a)) / np.linalg.norm(b - a) ** 2
         d = (P_yan - a) @ n
-        yan_gorunuyor = ((t > 0) & (t < 1) & (d > 0) & (d < 150)).sum() >= EN_AZ_YAN_PIKSEL
+        yan_gorunuyor = ((t > 0) & (t < 1) & (d > 0) & (d < YAN_DERINLIK_PX)).sum() >= EN_AZ_YAN_PIKSEL
         tler, nok = kenar_noktalari(lab, a, b, n, 2 if yan_gorunuyor else 1)
         nok = nok.copy()
         nok[(tler < ORTA_BAS) | (tler > ORTA_SON)] = np.nan          # sadece kenarın ortası
@@ -122,14 +124,14 @@ def kose_ucu(kitap):
             bolge_sonuclari[ad] = {"skor": eksik_mm, "kaynak": f"köşe ucu hiç bulunamadı: en az {eksik_mm:.0f} mm eksik",
                                    "eksik_px": round(eksik_px, 1), "mm_piksel": round(olcek, 2),
                                    "olmasi_gereken_px": [round(float(P[0]), 1), round(float(P[1]), 1)]}
-            cv2.circle(harita, tuple(np.round(P).astype(int)), 3, float(eksik_mm), -1)
+            cv2.circle(harita, tuple(np.round(P).astype(int)), ipx(3), float(eksik_mm), -1)
             continue
         bolge_sonuclari[ad] = {"skor": eksik_mm, "kaynak": "köşe ucu", "eksik_px": round(eksik_px, 1),
                                "mm_piksel": round(olcek, 2),
                                "olmasi_gereken_px": [round(float(P[0]), 1), round(float(P[1]), 1)]}
         cv2.line(harita, tuple(np.round(P).astype(int)), tuple(np.round(P + eksik_px * ic).astype(int)),
-                 float(eksik_mm), 2)
-        cv2.circle(harita, tuple(np.round(P).astype(int)), 3, float(eksik_mm), -1)
+                 float(eksik_mm), ipx(2))
+        cv2.circle(harita, tuple(np.round(P).astype(int)), ipx(3), float(eksik_mm), -1)
 
     gecerli = {ad: v for ad, v in bolge_sonuclari.items() if v["skor"] is not None}
     if not gecerli:

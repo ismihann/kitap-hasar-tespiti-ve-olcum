@@ -8,9 +8,11 @@ import numpy as np
 
 from araclar.geometri import ransac_duzlem, duzleme_yukseklik
 from araclar.hasar.ortak import sonuc, kenar_payini_olc
+from araclar.grup import ipx, alan
 
 KOYU_SINIR = 80        # gri değeri bundan küçük pikseller skora girmez (koyu baskı depth'i şaşırtıyor)
-EN_AZ_PIKSEL = 100     # bir bölgede bundan az güvenilir piksel varsa o bölge "hesaplanamadı"
+EN_AZ_PIKSEL = alan(100)   # bir bölgede bundan az güvenilir piksel varsa o bölge "hesaplanamadı" (720p: 100)
+IC_PAY = ipx(30)           # düzlem için kapak kenarlarından içeri aşındırma (720p: 30 px)
 
 # Eşik görüntüye göre (30 Kasım): bir bölge, AYNI fotoğraftaki diğer bölgelerden belirgin yüksekse burkulma.
 #   eşik = bölge skorlarının ortancası + K * 1.4826 * MAD   (MAD en az 0.05 mm sayılır)
@@ -34,7 +36,7 @@ def burkulma(kitap):
     koyu = gri < KOYU_SINIR
 
     # 1) İç bölge: kapak maskesini kenarlarından içeri aşındır
-    cekirdek = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (30, 30))
+    cekirdek = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (IC_PAY, IC_PAY))
     ic_bolge = cv2.erode(kitap["kapak_maske"], cekirdek)
 
     # 2) İç bölgedeki (koyu olmayan) 3D noktalara düzlem uydur  ("düz cam")

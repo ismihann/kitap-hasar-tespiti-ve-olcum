@@ -13,13 +13,16 @@ import numpy as np
 from araclar.kenar_cizgisi import (gecis_noktalari, kenar_noktalari, cetvel_uydur, paralel_cizgiyi_ayikla,
                                    sapmalar_px, piksel_mm, medyan_yumusat)
 from araclar.hasar.ortak import sonuc
+from araclar.grup import OLCEK, px, ipx, alan, gauss
 
-EN_AZ_YAN_PIKSEL = 3000   # yan yüz bundan küçükse alt çizgiye bakılmaz
+EN_AZ_YAN_PIKSEL = alan(3000)   # yan yüz bundan küçükse alt çizgiye bakılmaz (720p: 3000 piksel)
+YAN_DERINLIK_PX = px(150)       # kenarın dışında yan yüz kaç piksele kadar aranır (720p: 150)
 KOSE_PAYI = 0.12          # çizginin ilk/son %12'si köşe sayılır
 UCLARI_AT = 0.02          # çizginin en uçtaki %2'si (köşe noktasının kendisi) güvenilmez
 EN_FAZLA_SAPMA_MM = 12.0  # bundan büyük sapma hasar değil, yanlış bulunmuş nokta sayılır
 ALT_CIZGIYE_BAK = False   # alt kapak (yan yüzün masaya değdiği çizgi) şimdilik kapalı
-EN_FAZLA_MM_PIKSEL = 1.3  # kenara dik 1 piksel bundan fazla mm ediyorsa kenar bu açıdan çok yatık görünüyor
+EN_FAZLA_MM_PIKSEL = 1.3 / OLCEK  # kenara dik 1 piksel bundan fazla mm ediyorsa kenar bu açıdan çok yatık görünüyor
+                                  # (720p için 1.3; 1440p'de 1 px yarı mm -> sınır 0.65: AYNI geometri)
 DIS_RENK_ESIK = 8.0       # kenar noktasının hemen DIŞI, kenar boyunca tipik dış renkten (zemin / yan yüz) bu kadar
                           # farklıysa nokta gerçek kenar değildir (ör. kapaktaki koyu baskı bandının sınırı) -> atılır
                           # (birkaç piksellik hata birkaç mm'ye dönüşür) -> bu açıdan değerlendirilmez
@@ -28,8 +31,8 @@ DIS_RENK_ESIK = 8.0       # kenar noktasının hemen DIŞI, kenar boyunca tipik 
 def kose_kenar(kitap):
     K = np.asarray(kitap["koseler_piksel"], dtype=float)
     merkez_2d = K.mean(axis=0)
-    gri = cv2.GaussianBlur(cv2.cvtColor(kitap["rgb"], cv2.COLOR_BGR2GRAY), (3, 3), 0).astype(np.float32)
-    lab = cv2.cvtColor(cv2.GaussianBlur(kitap["rgb"], (3, 3), 0), cv2.COLOR_BGR2LAB).astype(np.float32)
+    gri = gauss(cv2.cvtColor(kitap["rgb"], cv2.COLOR_BGR2GRAY), 3).astype(np.float32)
+    lab = cv2.cvtColor(gauss(kitap["rgb"], 3), cv2.COLOR_BGR2LAB).astype(np.float32)
     kapak_n, kapak_m = np.asarray(kitap["kapak_normal"]), np.asarray(kitap["kapak_merkez"])
     masa_n, masa_m = np.asarray(kitap["masa_normal"]), np.asarray(kitap["masa_merkez"])
 
@@ -66,7 +69,7 @@ def kose_kenar(kitap):
         # Bu kenarın yan yüzü görünüyor mu? (görünüyorsa kenar "kapak -> yan yüz", görünmüyorsa "kapak -> masa")
         t = ((P - a) @ (b - a)) / np.linalg.norm(b - a) ** 2
         d = (P - a) @ n
-        bu_yan = (t > 0) & (t < 1) & (d > 0) & (d < 150)
+        bu_yan = (t > 0) & (t < 1) & (d > 0) & (d < YAN_DERINLIK_PX)
         yan_gorunuyor = bu_yan.sum() >= EN_AZ_YAN_PIKSEL
 
         # --- Üst çizgi: üst kapağın kenarı (a05 kenar çizgisi kaba yer + fotoğraf tam nokta) ---
@@ -80,7 +83,7 @@ def kose_kenar(kitap):
         if not ALT_CIZGIYE_BAK:
             continue
         ust_cizgi = np.nanmedian((nok - a) @ n)                  # üst çizgi kaç px dışarıda
-        tler2, nok2 = gecis_noktalari(gri, a, b, n, int(ust_cizgi) + 10, int(ust_cizgi) + 150, ic_en_az=70)
+        tler2, nok2 = gecis_noktalari(gri, a, b, n, int(ust_cizgi) + ipx(10), int(ust_cizgi) + ipx(150), ic_en_az=70)
         # Yan yüz kenar boyunca her yerde yok (perspektif): sadece yan yüzün olduğu aralığı kullan
         t_bas, t_son = np.percentile(t[bu_yan], [1, 99])
         nok2[(tler2 < t_bas + 0.02) | (tler2 > t_son - 0.02)] = np.nan
@@ -118,18 +121,18 @@ def cizgiyi_isle(j, tler, nok, n, kitap, duz_n, duz_m, harita, bolgelere_dagit, 
     s_mm = medyan_yumusat(s_ham)
     for (x, y), s in zip(nok, s_mm):
         if np.isfinite(x) and np.isfinite(s):
-            cv2.circle(harita, (int(round(x)), int(round(y))), 2, float(s), -1)
+            cv2.circle(harita, (int(round(x)), int(round(y))), ipx(2), float(s), -1)
     bolgelere_dagit(j, tler, s_mm, kaynak)
     return tler, nok
 
 
-def disi_zemin_olmayanlari_at(nok, n, rgb, dis_px=(3, 6)):
+def disi_zemin_olmayanlari_at(nok, n, rgb, dis_px=(ipx(3), ipx(6))):
     """
     Gerçek kapak kenarında noktanın hemen dışı zemindir (siyah örtü ya da yan yüzdeki sayfalar) ve bu renk
     kenar boyunca hep aynıdır. Kapağın üstündeki koyu bir baskı bandının sınırı yanlışlıkla kenar sanılırsa,
     o noktanın "dışı" zemin değil bandın kendisidir. Böyle noktalar atılır (NaN).
     """
-    lab = cv2.cvtColor(cv2.GaussianBlur(rgb, (3, 3), 0), cv2.COLOR_BGR2LAB).astype(np.float32)
+    lab = cv2.cvtColor(gauss(rgb, 3), cv2.COLOR_BGR2LAB).astype(np.float32)
     h, w = lab.shape[:2]
     dis = np.full((len(nok), 3), np.nan, np.float32)
     for i, p in enumerate(nok):

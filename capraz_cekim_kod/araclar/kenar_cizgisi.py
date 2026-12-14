@@ -8,9 +8,17 @@ import cv2
 import numpy as np
 
 from araclar.geometri import isin_duzlem_kesisimi
+from araclar.grup import px, ipx
+
+# Piksel ayarları 720p için yazıldı; 1440p'de 2 ile çarpılır (araclar/grup.py). 720p'de değerler aynı.
+ADIM_PX = px(2)            # kenar boyunca kaç pikselde bir nokta
+PENCERE_PX = ipx(6)        # kaba kenarın ±kaç pikselinde aranır
+RENK_PENCERE = ipx(2)      # renk farkı: geçişin iki yanında kaçar piksel ortalaması
+CETVEL_ESIK_PX = px(1.5)   # cetvele uyma eşiği
+PARALEL_ESIK_PX = px(2.0)  # paralel ikinci çizgi ayıklama eşiği
 
 
-def gecis_noktalari(gri, a, b, n, bas_px, son_px, en_az_dusus=30, adim_px=2, dis_en_fazla=140, ic_en_az=0):
+def gecis_noktalari(gri, a, b, n, bas_px, son_px, en_az_dusus=30, adim_px=ADIM_PX, dis_en_fazla=140, ic_en_az=0):
     """
     a -> b boyunca her adim_px'te bir, n yönünde [bas_px, son_px] aralığında
     "parlaktan koyuya" en güçlü geçişi bulur.
@@ -42,7 +50,7 @@ def gecis_noktalari(gri, a, b, n, bas_px, son_px, en_az_dusus=30, adim_px=2, dis
     return tler, noktalar
 
 
-def cetvel_uydur(noktalar, esik_px=1.5, deneme=300, tohum=0):
+def cetvel_uydur(noktalar, esik_px=CETVEL_ESIK_PX, deneme=300, tohum=0):
     """Noktalara RANSAC ile düz çizgi uydurur. Dönüş: (çizgi üstünde bir nokta, birim yön)."""
     P = noktalar[np.isfinite(noktalar[:, 0])]
     if len(P) < 10:
@@ -111,7 +119,7 @@ def _hat(a, b, n, t, dler, boyut):
     return hat, xi, yi
 
 
-def kenar_noktalari(lab, a, b, n, tur, pencere=6, adim_px=2):
+def kenar_noktalari(lab, a, b, n, tur, pencere=PENCERE_PX, adim_px=ADIM_PX):
     """
     Üst kapağın kenar noktalarını bulur (her adim_px'te bir).
 
@@ -127,7 +135,8 @@ def kenar_noktalari(lab, a, b, n, tur, pencere=6, adim_px=2):
     """
     uzunluk = np.linalg.norm(b - a)
     tler = np.linspace(0, 1, max(int(uzunluk / adim_px), 2))
-    dler = np.arange(-pencere - 2, pencere + 3)
+    r = RENK_PENCERE                                    # 720p: 2 piksel
+    dler = np.arange(-pencere - r, pencere + r + 1)
     noktalar = np.full((len(tler), 2), np.nan)
 
     for i, t in enumerate(tler):
@@ -137,22 +146,22 @@ def kenar_noktalari(lab, a, b, n, tur, pencere=6, adim_px=2):
         renk = lab[yi, xi]
         if tur == 1:
             secilen = None
-            for k in range(2, len(dler) - 2):
-                fark = np.linalg.norm(renk[k - 2:k].mean(axis=0) - renk[k:k + 2].mean(axis=0))
+            for k in range(r, len(dler) - r):
+                fark = np.linalg.norm(renk[k - r:k].mean(axis=0) - renk[k:k + r].mean(axis=0))
                 if fark >= 20:
                     secilen = k                             # en dıştakini tutmak için devam
             if secilen is not None:
                 noktalar[i] = hat[secilen] - 0.5 * n
         else:
             L = renk[:, 0]
-            dusus = [L[k - 2:k].mean() - L[k:k + 2].mean() for k in range(2, len(dler) - 2)]
+            dusus = [L[k - r:k].mean() - L[k:k + r].mean() for k in range(r, len(dler) - r)]
             en = int(np.argmax(dusus))
             if dusus[en] >= 20:
-                noktalar[i] = hat[2 + en] - 0.5 * n
+                noktalar[i] = hat[r + en] - 0.5 * n
     return tler, noktalar
 
 
-def paralel_cizgiyi_ayikla(noktalar, cetvel, n, esik_px=2.0, en_az_oran=0.15, en_fazla_aci=3.0):
+def paralel_cizgiyi_ayikla(noktalar, cetvel, n, esik_px=PARALEL_ESIK_PX, en_az_oran=0.15, en_fazla_aci=3.0):
     """
     Bazı kenar noktaları gerçek kenar yerine ona PARALEL ikinci bir çizgiye (ör. kapak kenarındaki
     baskı bandının iç sınırı) oturmuş olabilir. Gerçek bir hasar kenar boyunca uzun, düz ve paralel

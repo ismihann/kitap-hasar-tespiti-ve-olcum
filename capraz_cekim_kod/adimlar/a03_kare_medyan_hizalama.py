@@ -25,7 +25,7 @@ warnings.filterwarnings("ignore", message="All-NaN slice")   # hiç depth olmaya
 # ---- Yollar ve ayarlar ----
 KOD_KLASORU = Path(__file__).resolve().parent.parent
 PROJE_KOKU = KOD_KLASORU.parent
-from araclar.grup import GIRDI as GRUP_GIRDI, CIKTILAR, ACILAR as GRUP_ACILAR, kose_isimleri
+from araclar.grup import GIRDI as GRUP_GIRDI, CIKTILAR, ACILAR as GRUP_ACILAR, kose_isimleri, px
 DEPTH_GIRDI = CIKTILAR / "kalibrasyon_hizali"
 CIKTI = CIKTILAR / "kare_medyan"
 
@@ -35,6 +35,7 @@ RGB_GIRDI = GRUP_GIRDI
 KLASORLER = {p.parent.name: p.parent for p in RGB_GIRDI.rglob("rgb_*.png")}
 ACILAR = GRUP_ACILAR
 EN_AZ_GECERLI = 3      # bir pikselin medyanı için en az kaç karede depth olmalı
+RANSAC_ESIK_PX = px(3.0)   # homografi için: eşleşme bu kadar pikselden fazla saparsa hatalı sayılır (720p: 3, 1440p: 6)
 
 
 def kare_hizala(referans, kare):
@@ -55,7 +56,7 @@ def kare_hizala(referans, kare):
 
     kaynak = np.float32([nokta_kare[e.queryIdx].pt for e in iyi])
     hedef = np.float32([nokta_ref[e.trainIdx].pt for e in iyi])
-    H, inlier = cv2.findHomography(kaynak, hedef, cv2.RANSAC, 3.0)
+    H, inlier = cv2.findHomography(kaynak, hedef, cv2.RANSAC, RANSAC_ESIK_PX)
     return H, int(inlier.sum()), len(iyi)
 
 
@@ -98,7 +99,7 @@ for aci in ACILAR:
               f"eşleşme {inlier}/{toplam}, fark {once[-1].mean():.1f} -> {sonra[-1].mean():.1f}")
 
     # ---- Medyan: her piksel için, 0 olmayan değerlerin ortancası ----
-    yigin = np.stack(depthler).astype(np.float32)        # (kare sayısı, 720, 1280)
+    yigin = np.stack(depthler).astype(np.float32)        # (kare sayısı, yükseklik, genişlik)
     yigin[yigin == 0] = np.nan                            # 0 = bilinmiyor -> hesaba katma
     gecerli_sayisi = np.sum(~np.isnan(yigin), axis=0)
     medyan = np.nanmedian(yigin, axis=0)

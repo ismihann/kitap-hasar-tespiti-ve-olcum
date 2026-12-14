@@ -1,9 +1,14 @@
 """
 a01_kalibrasyon_al.py
 Azure Kinect'in fabrika kalibrasyonunu okuyup dosyaya kaydeder.
-Kamera, çekimlerdeki ayarlarla AYNI modda açılmalı (720p + NFOV_UNBINNED).
-Bir kere çalıştırmak yeterli.
+Kamera, çekimlerdeki ayarlarla AYNI modda açılmalı (720p veya 1440p + NFOV_UNBINNED).
+Her çözünürlük için bir kere çalıştırmak yeterli.
+
+  python a01_kalibrasyon_al.py                 -> 720p  : veri/kalibrasyon.json, veri/kalibrasyon_ham.json  (v1, eskisi gibi)
+  python a01_kalibrasyon_al.py --cozunurluk 1440 -> 1440p: veri/kalibrasyon_1440p.json, veri/kalibrasyon_ham_1440p.json
+                                                   (capraz_cek4.py çekimleri; 720p dosyalarına dokunmaz)
 """
+import argparse
 import os
 import json
 from pathlib import Path
@@ -19,9 +24,19 @@ from pyk4a import PyK4A, Config, ColorResolution, DepthMode, CalibrationType
 VERI_KLASORU = Path(__file__).resolve().parent.parent / "veri"
 VERI_KLASORU.mkdir(exist_ok=True)
 
+# Hangi çözünürlük?
+COZUNURLUKLER = {
+    "720": (ColorResolution.RES_720P, "720P", ""),            # (pyk4a ayarı, yazı, dosya eki)
+    "1440": (ColorResolution.RES_1440P, "1440P", "_1440p"),
+}
+parser = argparse.ArgumentParser()
+parser.add_argument("--cozunurluk", choices=COZUNURLUKLER.keys(), default="720")
+RENK_AYARI, RENK_YAZI, EK = COZUNURLUKLER[parser.parse_args().cozunurluk]
+print(f"Renk çözünürlüğü: {RENK_YAZI}")
+
 # Çekimlerdeki ayarların aynısı
 k4a = PyK4A(config=Config(
-    color_resolution=ColorResolution.RES_720P,
+    color_resolution=RENK_AYARI,
     depth_mode=DepthMode.NFOV_UNBINNED,
     synchronized_images_only=True,
 ))
@@ -32,7 +47,7 @@ try:
 
     # 1) Ham kalibrasyon: cihazın verdiği tam bilgi.
     #    Hizalama adımında kamera takılı olmadan bunu yeniden yükleyeceğiz.
-    (VERI_KLASORU / "kalibrasyon_ham.json").write_text(k4a.calibration_raw, encoding="utf-8")
+    (VERI_KLASORU / f"kalibrasyon_ham{EK}.json").write_text(k4a.calibration_raw, encoding="utf-8")
 
     # 2) Okunabilir özet: derste konuştuğumuz parametreler
     def kamera_bilgisi(tip):
@@ -45,7 +60,7 @@ try:
         }
 
     ozet = {
-        "mod": {"renk": "720P", "derinlik": "NFOV_UNBINNED"},
+        "mod": {"renk": RENK_YAZI, "derinlik": "NFOV_UNBINNED"},
         "rgb": kamera_bilgisi(CalibrationType.COLOR),
         "depth": kamera_bilgisi(CalibrationType.DEPTH),
     }
@@ -60,12 +75,13 @@ try:
     except AttributeError:
         print("Not: Bu pyk4a sürümünde R,t ayrıca okunamadı; ham dosyada zaten var.")
 
-    (VERI_KLASORU / "kalibrasyon.json").write_text(
+    (VERI_KLASORU / f"kalibrasyon{EK}.json").write_text(
         json.dumps(ozet, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    print("Kaydedildi:", VERI_KLASORU)
+    print("Kaydedildi:", VERI_KLASORU / f"kalibrasyon{EK}.json")
     print(json.dumps(ozet, indent=2, ensure_ascii=False))
 
 finally:
     k4a.stop()
     print("Kamera kapatıldı.")
+    

@@ -11,9 +11,10 @@ import numpy as np
 
 from araclar.hasar.burkulma import burkulma, KOYU_SINIR, EN_AZ_PIKSEL
 from araclar.hasar.ortak import sonuc, bos_hesaba_katmadan_blur
+from araclar.grup import ipx
 
-BUYUK_KARE = 41    # piksel, ~3-4 cm  (ezikten büyük)
-KUCUK_KARE = 7     # piksel, ~0.5 cm  (ezikten küçük, gürültüden büyük)
+BUYUK_KARE = ipx(41)    # piksel, ~3-4 cm  (ezikten büyük)          (720p: 41, 1440p: 82)
+KUCUK_KARE = ipx(7)     # piksel, ~0.5 cm  (ezikten küçük, gürültüden büyük)  (720p: 7, 1440p: 14)
 
 
 def ezilme(kitap):
