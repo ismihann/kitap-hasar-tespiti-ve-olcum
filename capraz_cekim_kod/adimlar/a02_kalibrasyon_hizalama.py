@@ -28,7 +28,7 @@ import yaml
 KOD_KLASORU = Path(__file__).resolve().parent.parent          # capraz_cekim_kod
 PROJE_KOKU = KOD_KLASORU.parent                                # goruntu_isleme
 ayarlar = yaml.safe_load((KOD_KLASORU / "ayarlar.yaml").read_text(encoding="utf-8")) or {}
-from araclar.grup import GIRDI as GRUP_GIRDI, CIKTILAR, ACILAR as GRUP_ACILAR, kose_isimleri, COZUNURLUK, KALIBRASYON_HAM
+from araclar.grup import GIRDI as GRUP_GIRDI, CIKTILAR, ACILAR as GRUP_ACILAR, kose_isimleri, okunur_ad, COZUNURLUK, KALIBRASYON_HAM
 GIRDI = GRUP_GIRDI                                             # açı grubunun girdisi (ayarlar.yaml gruplar)
 ACILAR = GRUP_ACILAR
 CIKTI = CIKTILAR / "kalibrasyon_hizali"
@@ -59,7 +59,7 @@ toplam = 0
 for aci_klasoru in sorted({p.parent for p in GIRDI.rglob("depth_raw_*.png")}, key=lambda p: p.name):
     if ACILAR and aci_klasoru.name not in ACILAR:
         continue
-    hedef = CIKTI / aci_klasoru.name
+    hedef = CIKTI / okunur_ad(aci_klasoru.name)
     hedef.mkdir(parents=True, exist_ok=True)
 
     for depth_yolu in sorted(aci_klasoru.glob("depth_raw_*.png")):
@@ -83,9 +83,9 @@ for aci_klasoru in sorted({p.parent for p in GIRDI.rglob("depth_raw_*.png")}, ke
 
         # Her açının ilk karesi için kontrol görüntüsü
         if "_001_" in depth_yolu.name:
-            resim_yaz(KONTROL / f"{aci_klasoru.name}.jpg",
+            resim_yaz(KONTROL / f"{okunur_ad(aci_klasoru.name)}.jpg",
                       kontrol_goruntusu(rgb, depth_hizali))
 
-    print(f"{aci_klasoru.name}: tamam")
+    print(f"{okunur_ad(aci_klasoru.name)} ({aci_klasoru.name}): tamam")
 
 print(f"✅ {toplam} depth görüntüsü hizalandı -> {CIKTI}")

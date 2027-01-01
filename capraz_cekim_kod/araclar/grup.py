@@ -117,4 +117,32 @@ def kose_isimleri():
     return tablo
 
 
+def _okunur_adlar():
+    """Çıktı klasör adları: aci59_mor -> 47_mor_ust_1 (açı_kitap_kapak_sıra).
+    Aynı açı+kitap+kapaktan tek çekim varsa sıra numarası yazılmaz (ör. 47_mor_alt).
+    Girdi klasörleri (vision) ve tahminler.json anahtarları aciXX_kitap olarak kalır."""
+    import re
+    sayi = re.search(r"aci_(\d+)", GRUP) or re.search(r"(\d+)", GRUP)
+    aci_no = sayi.group(1) if sayi else GRUP
+    ters = {ad for ad, k in kose_isimleri().items() if ad != "varsayilan" and k == TERS_KOSELER}
+    anahtar = {a: (a.split("_", 1)[1], "alt" if a in ters else "ust") for a in ACILAR}
+    toplam, sira, adlar = {}, {}, {}
+    for a in ACILAR:
+        toplam[anahtar[a]] = toplam.get(anahtar[a], 0) + 1
+    for a in ACILAR:
+        kitap, kapak = anahtar[a]
+        sira[anahtar[a]] = sira.get(anahtar[a], 0) + 1
+        ek = f"_{sira[anahtar[a]]}" if toplam[anahtar[a]] > 1 else ""
+        adlar[a] = f"{aci_no}_{kitap}_{kapak}{ek}"
+    return adlar
+
+
+OKUNUR_AD = _okunur_adlar()
+
+
+def okunur_ad(aci):
+    """aciXX_kitap -> çıktı klasör adı (ör. aci59_mor -> 47_mor_ust_1)."""
+    return OKUNUR_AD.get(aci, aci)
+
+
 print(f"== Grup: {GRUP}  ({len(ACILAR)} çekim, {COZUNURLUK}p, girdi: vision/{_ayar['girdi']}, çıktı: ciktilar/{GRUP})")

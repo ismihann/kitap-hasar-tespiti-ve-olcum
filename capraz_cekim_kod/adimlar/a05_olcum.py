@@ -25,7 +25,7 @@ import yaml
 
 # ---- Yollar ve ayarlar ----
 KOD_KLASORU = Path(__file__).resolve().parent.parent
-from araclar.grup import GIRDI as GRUP_GIRDI, CIKTILAR, ACILAR as GRUP_ACILAR, kose_isimleri, KALIBRASYON, px, ipx, tek
+from araclar.grup import GIRDI as GRUP_GIRDI, CIKTILAR, ACILAR as GRUP_ACILAR, kose_isimleri, okunur_ad, KALIBRASYON, px, ipx, tek
 MEDYAN = CIKTILAR / "kare_medyan"
 MASA_KITAP = CIKTILAR / "masa_kitap"
 CIKTI = CIKTILAR / "olcum"
@@ -46,6 +46,12 @@ KABA_DOGRU_ESIK_PX = px(2.0)  # 3) maske sınırına doğru uydururken uyma eşi
 KABA_EN_AZ_NOKTA = px(30)     # 3) bir kenarda bundan az sınır noktası varsa eski yöntem
 KABA_EN_FAZLA_KAYMA = px(80)  # 3) yeni köşe kutudan bundan fazla uzaksa eski yöntem
 KAPAK_ACMA, KAPAK_KAPAMA = ipx(5), ipx(15)   # 1) kapak maskesi temizliği
+# Derinlik bekçisi (1 Ocak 2027): sadece ARKA (sırt) kenarda. RGB'nin seçtiği çizgi, derinlikte kapağın bittiği
+# yerden (yükseklik = kalınlığın yarısı) bundan fazla uzaksa, derinliğe en yakın RGB adayı (yoksa derinlik kenarı) alınır.
+# 69 çekimde (eski 3 + yeni 5 kitap) sadece kitap1 test2'de devreye girdi: en -19.0 -> -7.7 mm; diğerleri aynı.
+BEKCI_ESIK_PX = px(3.0)
+BEKCI_ICERI_PX, BEKCI_DISARI_PX = px(20), px(25)   # derinlik kenarı kaba kenarın bu kadar içinden/dışından aranır
+BEKCI_EN_AZ_NOKTA = 10        # derinlik kenarı için en az bu kadar nokta bulunmalı
 EN_YAKIN_MM = 500        # Kinect NFOV bu mesafenin altında güvenilmez -> uyarı
 # Ölçüm düzeltmesi (ayarlar.yaml "olcum_duzeltme"): sistematik hatayı gidermek için çarpan / eklenti
 DUZELTME = {"en_carpan": 1.0, "boy_carpan": 1.0, "kalinlik_ekle_mm": 0.0}
@@ -141,11 +147,45 @@ def dogru_kesisimi(d1, d2):
     return p1 + t[0] * v1
 
 
-def kenarlari_rgb_ile_hassaslastir(gri, kose, renkli=None):
+def derinlik_kenari(yukseklik, kalinlik, a, b, disari):
+    """Arka kenarda kapağın bittiği yer, renkten bağımsız: kenar boyunca 40 noktada dışarı doğru yürüyüp
+    masadan yüksekliğin kalınlığın yarısının altına indiği noktayı bulur, bu noktalardan doğru geçirir.
+    Bulunamazsa (ör. kitabın arkasındaki masa derinlikte görünmüyorsa) None döner -> bekçi karışmaz."""
+    s = np.arange(-BEKCI_ICERI_PX, BEKCI_DISARI_PX + 1e-6, px(0.25))
+    esik = 0.5 * kalinlik
+    noktalar = []
+    for t in np.linspace(0.15, 0.85, 40):
+        p0 = a + (b - a) * t
+        xs = (p0[0] + s * disari[0]).astype(np.float32).reshape(1, -1)
+        ys = (p0[1] + s * disari[1]).astype(np.float32).reshape(1, -1)
+        h = cv2.remap(yukseklik, xs, ys, cv2.INTER_LINEAR).ravel()
+        gecis = [j for j in range(len(s) - 1) if h[j] >= esik and h[j + 1] < esik]
+        if gecis:
+            j = gecis[-1]
+            sk = s[j] + (h[j] - esik) / (h[j] - h[j + 1]) * (s[j + 1] - s[j])
+            noktalar.append(p0 + sk * disari)
+    if len(noktalar) < BEKCI_EN_AZ_NOKTA:
+        return None, None
+    noktalar = np.array(noktalar, np.float32)
+    vx, vy, x0, y0 = cv2.fitLine(noktalar, cv2.DIST_L2, 0, 0.01, 0.01).ravel()
+    return (np.array([x0, y0], float), np.array([vx, vy], float)), noktalar
+
+
+def dogruya_uzaklik(dogru, noktalar):
+    """Noktaların doğruya dik uzaklıklarının ortancası (px)."""
+    (p, v) = dogru
+    v = v / np.linalg.norm(v)
+    n = np.array([-v[1], v[0]])
+    return float(np.median(np.abs((noktalar - p) @ n)))
+
+
+def kenarlari_rgb_ile_hassaslastir(gri, kose, renkli=None, yukseklik=None, kalinlik=None):
     """
     Her kaba kenarın etrafındaki bantta Canny kenar piksellerini bulur,
     sadece kaba kenara paralel uzanan kenar piksellerini tutar ve RANSAC ile doğru uydurur.
     Birden fazla aday çizgi varsa: iç tarafı kapağa benzemeyenler elenir, kalanlardan en dıştaki seçilir.
+    Arka (sırt) kenarda derinlik bekçisi: seçilen çizgi derinlik kenarından BEKCI_ESIK_PX'ten uzaksa
+    derinliğe en yakın aday seçilir (kaynak "rgb_bekci"); hiçbiri yakın değilse derinlik kenarı ("derinlik_bekci").
     Komşu doğruların kesişimi = yeni köşeler.
     """
     yumusak = cv2.GaussianBlur(gri, (tek(5), tek(5)), 0)
@@ -155,6 +195,7 @@ def kenarlari_rgb_ile_hassaslastir(gri, kose, renkli=None):
     h, w = gri.shape
     merkez_kose = kose.mean(axis=0)
     dogrular, kaynak = [], []
+    arka_i = int(np.argmin([(kose[j][1] + kose[(j + 1) % 4][1]) / 2 for j in range(4)]))   # görüntüde en üstteki kenar
     for i in range(4):
         a, b = kose[i], kose[(i + 1) % 4]
         kenar_yonu = (b - a) / np.linalg.norm(b - a)
@@ -183,6 +224,7 @@ def kenarlari_rgb_ile_hassaslastir(gri, kose, renkli=None):
                 break
             adaylar.append(dogru)
             noktalar = noktalar[~uyan]                         # bulunan çizgiyi çıkar, sıradakini ara
+        tum_adaylar = list(adaylar)                          # bekçi için: renk testinden önceki hepsi
         if adaylar and renkli is not None:
             # Gerçek kapak kenarında çizginin İÇ tarafı kapağa benzer, DIŞ tarafı benzemez.
             # Kapağın dışındaki çizgiler (ör. siyah örtü ile yer döşemesinin sınırı) bu yüzden elenir.
@@ -192,7 +234,19 @@ def kenarlari_rgb_ile_hassaslastir(gri, kose, renkli=None):
                 (p, v) = d
                 n = np.array([-v[1], v[0]])
                 return abs((merkez_kose - p) @ n)
-            dogrular.append(max(adaylar, key=merkeze_uzaklik))
+            secilen = max(adaylar, key=merkeze_uzaklik)
+            if i == arka_i and yukseklik is not None:
+                derin, derin_noktalar = derinlik_kenari(yukseklik, kalinlik, a, b, disari)
+                if derin is not None and dogruya_uzaklik(secilen, derin_noktalar) > BEKCI_ESIK_PX:
+                    yakin = [d for d in tum_adaylar if dogruya_uzaklik(d, derin_noktalar) <= BEKCI_ESIK_PX]
+                    if yakin:
+                        dogrular.append(min(yakin, key=lambda d: dogruya_uzaklik(d, derin_noktalar)))
+                        kaynak.append("rgb_bekci")
+                    else:
+                        dogrular.append(derin)
+                        kaynak.append("derinlik_bekci")
+                    continue
+            dogrular.append(secilen)
             kaynak.append("rgb")
             continue
         dogrular.append((a, b - a))                          # yeterli RGB kenarı yok: kaba kenar
@@ -251,11 +305,11 @@ def kontrol_ciz(rgb, kapak_maske, kose_kaba, kose, en, boy, kalinlik):
 
 isinlar = None
 for aci in ACILAR:
-    rgb = resim_oku(MEDYAN / aci / "rgb.png")
-    depth = resim_oku(MEDYAN / aci / "depth_medyan.png", cv2.IMREAD_UNCHANGED)
-    yukseklik = np.load(MASA_KITAP / aci / "yukseklik.npy")
-    kitap_maske = resim_oku(MASA_KITAP / aci / "kitap_maske.png", cv2.IMREAD_GRAYSCALE)
-    masa = json.loads((MASA_KITAP / aci / "masa_duzlemi.json").read_text(encoding="utf-8"))
+    rgb = resim_oku(MEDYAN / okunur_ad(aci) / "rgb.png")
+    depth = resim_oku(MEDYAN / okunur_ad(aci) / "depth_medyan.png", cv2.IMREAD_UNCHANGED)
+    yukseklik = np.load(MASA_KITAP / okunur_ad(aci) / "yukseklik.npy")
+    kitap_maske = resim_oku(MASA_KITAP / okunur_ad(aci) / "kitap_maske.png", cv2.IMREAD_GRAYSCALE)
+    masa = json.loads((MASA_KITAP / okunur_ad(aci) / "masa_duzlemi.json").read_text(encoding="utf-8"))
     masa_normal, masa_merkez = np.array(masa["normal"]), np.array(masa["merkez_mm"])
     h, w = depth.shape
     if isinlar is None:
@@ -284,7 +338,7 @@ for aci in ACILAR:
     # 3) Köşeler: depth'ten kaba dörtgen -> RGB kenarlarıyla hassaslaştır
     kose_kaba = kaba_dortgen(kapak_maske)
     gri = cv2.cvtColor(rgb, cv2.COLOR_BGR2GRAY)
-    kose, kaynak = kenarlari_rgb_ile_hassaslastir(gri, kose_kaba, rgb)
+    kose, kaynak = kenarlari_rgb_ile_hassaslastir(gri, kose_kaba, rgb, yukseklik.astype(np.float32), kalinlik)
 
     # 4) Köşeler 3D'ye: ışın-düzlem kesişimi
     kose_3d = isin_duzlem_kesisimi(kose, kamera, kapak_normal, kapak_merkez)
@@ -301,7 +355,7 @@ for aci in ACILAR:
     acilar = [kose_acisi(kose_3d[i - 1], kose_3d[i], kose_3d[(i + 1) % 4]) for i in range(4)]
 
     # ---- Kaydet ----
-    hedef = CIKTI / aci
+    hedef = CIKTI / okunur_ad(aci)
     hedef.mkdir(parents=True, exist_ok=True)
     (hedef / "olcum.json").write_text(json.dumps({
         "en_mm": en, "boy_mm": boy, "kalinlik_mm": kalinlik,
@@ -321,10 +375,10 @@ for aci in ACILAR:
     resim_yaz(hedef / "kapak_maske.png", kapak_maske)
     resim_yaz(hedef / "kontrol.jpg", kontrol_ciz(rgb, kapak_maske, kose_kaba, kose, en, boy, kalinlik))
 
-    print(f"{aci}: en {en:.1f}  boy {boy:.1f}  kalınlık {kalinlik:.1f} mm | "
+    print(f"{okunur_ad(aci)} ({aci}): en {en:.1f}  boy {boy:.1f}  kalınlık {kalinlik:.1f} mm | "
           f"köşe açıları {[round(a) for a in acilar]} | kapak eğikliği {egiklik:.1f}° | kenarlar {kaynak} | "
           f"en yakın köşe {en_yakin:.0f} mm")
     if not mesafe_uygun:
-        print(f"   ⚠️  {aci}: en yakın köşe {en_yakin:.0f} mm < {EN_YAKIN_MM} mm -> ölçüm güvenilmez, yeniden çek")
+        print(f"   ⚠️  {okunur_ad(aci)} ({aci}): en yakın köşe {en_yakin:.0f} mm < {EN_YAKIN_MM} mm -> ölçüm güvenilmez, yeniden çek")
 
 print(f"✅ Bitti -> {CIKTI}")

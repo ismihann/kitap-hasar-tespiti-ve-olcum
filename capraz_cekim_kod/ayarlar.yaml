@@ -36,6 +36,17 @@ gruplar:
     girdi: capraz_cekim4/grup_59
     cozunurluk: 1440
 
+  # ---- Yeni kitaplarla test: 720p, capraz_cek5.py, 31 Aralık ----
+  # 5 yeni kitap, eşikler değiştirilmeden. kitap1 = Telecommunications Technologies Reference,
+  # kitap2 = Voice over IP Fundamentals, kitap3 = Makina Elemanları, kitap4 = The Road to IP Telephony,
+  # kitap5 = Makina Elemanları Problemleri. Hepsi üst kapak yukarıda, tek çekim.
+  test_aci_50_derece:         # 50.0-52.4°, 71-75 cm
+    girdi: test_vision
+  test2_aci_48_derece:        # 31 Aralık 2. deneme: aynı 5 kitap, 46.2-50.2°, 68-71 cm (biraz daha yakın)
+    girdi: test2
+  test3_aci_46_derece:        # 31 Aralık 3. deneme: aynı 5 kitap örtünün ortasında (arkada siyah pay), 44.9-47.8°, 64-68 cm
+    girdi: test3
+
 
 # Ölçüm düzeltmesi (26 Kasım): boy 3 kitapta da ~%1.9 fazla çıkıyordu (beyaz +4.3, mor +5.0, turkuaz +4.6 mm).
 # boy_carpan = gerçek / sistem ortalaması (238/242.3, 251/256.0, 241/245.6) = 0.9813
@@ -50,6 +61,7 @@ olcum_duzeltme:
 hasar_esikleri:
   kose_kenar: 5.0     # mm, kenar çizgisinin cetvelden sapması (geçici)
   kose_ucu: 2.5       # mm, köşe ucunun olması gereken yerden eksikliği (26 Kasım, 3 kitaba bakılarak; yeni kitaplarla doğrulanacak)
+  alt_kose: 2.0       # k (birimsiz): alttaki kapağın köşesinde eksik derinlik > k * o kenarın gürültüsü -> VAR (15 Aralık, 3 kitaba bakılarak; yeni kitaplarla doğrulanacak)
   yuzey: 5.0          # mm (uzunluk eşiği; renk eşiği aşağıda görüntüye göre), köşeden itibaren kenar şeridinde rengi değişmiş uzunluk (26 Kasım; sağlam köşeler 0, hasarlı turkuaz 7.8-10.8)
 
 # Yüzey renk eşiği tamamen görüntüye göre (30 Kasım, elle taban yok):
@@ -59,6 +71,7 @@ hasar_esikleri:
 yuzey_uyarlamali:
   k: 8.0
   taban_yuzdelik: 90
+  gri_golge_c: 1.5    # 1 Ocak 2027: renk değişimi koyulaşma + renksiz (a,b farkı < 1.5) ise gölge sayılır, hasar değil
 
 # Burkulma eşiği görüntüye göre (30 Kasım): eşik = bölge skorlarının ortancası + k * gürültü
 # (sabit 3.0 mm artık kullanılmıyor). 54 çekimde k >= 10: turkuazdaki 4 yanlış alarm kalkıyor.

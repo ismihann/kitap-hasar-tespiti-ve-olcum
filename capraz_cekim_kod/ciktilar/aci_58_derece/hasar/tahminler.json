@@ -1,11 +1,12 @@
 {
-  "tarih": "2026-11-30T20:21:07",
+  "tarih": "2027-01-01T14:11:35",
   "esikler": {
     "burkulma": 3.0,
     "ezilme": 2.0,
     "kose_kenar": 5.0,
     "kose_ucu": 2.5,
-    "yuzey": 5.0
+    "yuzey": 5.0,
+    "alt_kose": 2.0
   },
   "acilar": {
     "aci14_beyaz": {
@@ -249,6 +250,14 @@
               "ic": 0.0,
               "dis": 11.3
             },
+            "renk_farki": {
+              "dis": {
+                "dL": 14.3,
+                "renk": 1.3
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 11.3,
             "renk_esikleri": {
               "ic_1": 4.2,
               "dis_1": 5.3,
@@ -268,6 +277,9 @@
               "ic": 0.0,
               "dis": 0.0
             },
+            "renk_farki": {},
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 0.0,
             "renk_esikleri": {
               "ic_2": 4.2,
               "dis_2": 5.3,
@@ -279,6 +291,34 @@
               "dis": 5.3
             },
             "karar": "yok"
+          }
+        }
+      },
+      "alt_kose": {
+        "skor": 14.371693453837372,
+        "birim": "x gürültü",
+        "detay": "en büyük: alt_agiz_alt_kose eksik 24.6 mm2 (derinlik 1.64 mm, gürültü 0.114 mm)",
+        "karar": "VAR",
+        "esik": 2.0,
+        "hasarli_bolgeler": [
+          "alttaki_kapak_agiz_alt_kose"
+        ],
+        "bolgeler": {
+          "alttaki_kapak_agiz_ust_kose": {
+            "skor": 0.0,
+            "eksik_alan_mm2": 0.0,
+            "eksik_derinlik_mm": 0.0,
+            "gurultu_mm": 0.295,
+            "uc_mm": 0.0,
+            "karar": "yok"
+          },
+          "alttaki_kapak_agiz_alt_kose": {
+            "skor": 14.371693453837372,
+            "eksik_alan_mm2": 24.6,
+            "eksik_derinlik_mm": 1.64,
+            "gurultu_mm": 0.114,
+            "uc_mm": 1.9,
+            "karar": "VAR"
           }
         }
       }
@@ -524,6 +564,14 @@
               "ic": 0.0,
               "dis": 12.0
             },
+            "renk_farki": {
+              "dis": {
+                "dL": 15.4,
+                "renk": 1.1
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 12.0,
             "renk_esikleri": {
               "ic_1": 5.9,
               "dis_1": 3.7,
@@ -543,6 +591,9 @@
               "ic": 0.0,
               "dis": 0.0
             },
+            "renk_farki": {},
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 0.0,
             "renk_esikleri": {
               "ic_2": 6.0,
               "dis_2": 3.7,
@@ -554,6 +605,34 @@
               "dis": 3.7
             },
             "karar": "yok"
+          }
+        }
+      },
+      "alt_kose": {
+        "skor": 12.024056620384773,
+        "birim": "x gürültü",
+        "detay": "en büyük: alt_agiz_alt_kose eksik 18.0 mm2 (derinlik 1.2 mm, gürültü 0.1 mm)",
+        "karar": "VAR",
+        "esik": 2.0,
+        "hasarli_bolgeler": [
+          "alttaki_kapak_agiz_alt_kose"
+        ],
+        "bolgeler": {
+          "alttaki_kapak_agiz_ust_kose": {
+            "skor": 0.0,
+            "eksik_alan_mm2": 0.0,
+            "eksik_derinlik_mm": 0.0,
+            "gurultu_mm": 0.131,
+            "uc_mm": 0.0,
+            "karar": "yok"
+          },
+          "alttaki_kapak_agiz_alt_kose": {
+            "skor": 12.024056620384773,
+            "eksik_alan_mm2": 18.0,
+            "eksik_derinlik_mm": 1.2,
+            "gurultu_mm": 0.1,
+            "uc_mm": 1.9,
+            "karar": "VAR"
           }
         }
       }
@@ -799,6 +878,14 @@
               "ic": 0.0,
               "dis": 11.3
             },
+            "renk_farki": {
+              "dis": {
+                "dL": 19.0,
+                "renk": 0.6
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 11.3,
             "renk_esikleri": {
               "ic_1": 6.2,
               "dis_1": 5.2,
@@ -818,6 +905,9 @@
               "ic": 0.0,
               "dis": 0.0
             },
+            "renk_farki": {},
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 0.0,
             "renk_esikleri": {
               "ic_2": 6.2,
               "dis_2": 5.2,
@@ -828,6 +918,32 @@
               "ic": 6.2,
               "dis": 5.2
             },
+            "karar": "yok"
+          }
+        }
+      },
+      "alt_kose": {
+        "skor": 0.0,
+        "birim": "x gürültü",
+        "detay": "en büyük: alt_agiz_alt_kose eksik 0.0 mm2 (derinlik 0.0 mm, gürültü 0.204 mm)",
+        "karar": "yok",
+        "esik": 2.0,
+        "hasarli_bolgeler": [],
+        "bolgeler": {
+          "alttaki_kapak_agiz_alt_kose": {
+            "skor": 0.0,
+            "eksik_alan_mm2": 0.0,
+            "eksik_derinlik_mm": 0.0,
+            "gurultu_mm": 0.204,
+            "uc_mm": 0.0,
+            "karar": "yok"
+          },
+          "alttaki_kapak_agiz_ust_kose": {
+            "skor": 0.0,
+            "eksik_alan_mm2": 0.0,
+            "eksik_derinlik_mm": 0.0,
+            "gurultu_mm": 0.405,
+            "uc_mm": 0.0,
             "karar": "yok"
           }
         }
@@ -1075,6 +1191,14 @@
               "ic": 0.0,
               "dis": 11.9
             },
+            "renk_farki": {
+              "dis": {
+                "dL": -8.7,
+                "renk": 17.3
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 11.9,
             "renk_esikleri": {
               "ic_1": 33.2,
               "dis_1": 10.7,
@@ -1094,6 +1218,14 @@
               "ic": 0.0,
               "dis": 11.3
             },
+            "renk_farki": {
+              "dis": {
+                "dL": -12.6,
+                "renk": 20.1
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 11.3,
             "renk_esikleri": {
               "ic_2": 36.1,
               "dis_2": 10.7,
@@ -1105,6 +1237,34 @@
               "dis": 10.7
             },
             "karar": "VAR"
+          }
+        }
+      },
+      "alt_kose": {
+        "skor": 5.183832407905233,
+        "birim": "x gürültü",
+        "detay": "en büyük: alt_agiz_ust_kose eksik 7.8 mm2 (derinlik 0.52 mm, gürültü 0.1 mm)",
+        "karar": "VAR",
+        "esik": 2.0,
+        "hasarli_bolgeler": [
+          "alttaki_kapak_agiz_ust_kose"
+        ],
+        "bolgeler": {
+          "alttaki_kapak_agiz_ust_kose": {
+            "skor": 5.183832407905233,
+            "eksik_alan_mm2": 7.8,
+            "eksik_derinlik_mm": 0.52,
+            "gurultu_mm": 0.1,
+            "uc_mm": 5.1,
+            "karar": "VAR"
+          },
+          "alttaki_kapak_agiz_alt_kose": {
+            "skor": 0.6006242379437364,
+            "eksik_alan_mm2": 2.5,
+            "eksik_derinlik_mm": 0.17,
+            "gurultu_mm": 0.281,
+            "uc_mm": 1.4,
+            "karar": "yok"
           }
         }
       }
@@ -1351,6 +1511,14 @@
               "ic": 0.0,
               "dis": 11.3
             },
+            "renk_farki": {
+              "dis": {
+                "dL": -7.3,
+                "renk": 26.9
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 11.3,
             "renk_esikleri": {
               "ic_1": 26.6,
               "dis_1": 9.0,
@@ -1370,6 +1538,14 @@
               "ic": 0.0,
               "dis": 11.7
             },
+            "renk_farki": {
+              "dis": {
+                "dL": -12.1,
+                "renk": 11.1
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 11.7,
             "renk_esikleri": {
               "ic_2": 27.4,
               "dis_2": 9.0,
@@ -1381,6 +1557,34 @@
               "dis": 9.0
             },
             "karar": "VAR"
+          }
+        }
+      },
+      "alt_kose": {
+        "skor": 3.919112908082553,
+        "birim": "x gürültü",
+        "detay": "en büyük: alt_agiz_ust_kose eksik 19.0 mm2 (derinlik 1.27 mm, gürültü 0.323 mm)",
+        "karar": "VAR",
+        "esik": 2.0,
+        "hasarli_bolgeler": [
+          "alttaki_kapak_agiz_ust_kose"
+        ],
+        "bolgeler": {
+          "alttaki_kapak_agiz_ust_kose": {
+            "skor": 3.919112908082553,
+            "eksik_alan_mm2": 19.0,
+            "eksik_derinlik_mm": 1.27,
+            "gurultu_mm": 0.323,
+            "uc_mm": 4.3,
+            "karar": "VAR"
+          },
+          "alttaki_kapak_agiz_alt_kose": {
+            "skor": 1.6818809439063447,
+            "eksik_alan_mm2": 7.1,
+            "eksik_derinlik_mm": 0.47,
+            "gurultu_mm": 0.282,
+            "uc_mm": 1.4,
+            "karar": "yok"
           }
         }
       }
@@ -1629,6 +1833,14 @@
               "ic": 0.0,
               "dis": 11.4
             },
+            "renk_farki": {
+              "dis": {
+                "dL": -12.6,
+                "renk": 13.6
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 11.4,
             "renk_esikleri": {
               "ic_1": 31.1,
               "dis_1": 9.8,
@@ -1648,6 +1860,14 @@
               "ic": 0.0,
               "dis": 11.7
             },
+            "renk_farki": {
+              "dis": {
+                "dL": -9.0,
+                "renk": 15.7
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 11.7,
             "renk_esikleri": {
               "ic_2": 31.4,
               "dis_2": 9.2,
@@ -1659,6 +1879,32 @@
               "dis": 9.2
             },
             "karar": "VAR"
+          }
+        }
+      },
+      "alt_kose": {
+        "skor": 0.5969813179271064,
+        "birim": "x gürültü",
+        "detay": "en büyük: alt_agiz_ust_kose eksik 0.9 mm2 (derinlik 0.06 mm, gürültü 0.1 mm)",
+        "karar": "yok",
+        "esik": 2.0,
+        "hasarli_bolgeler": [],
+        "bolgeler": {
+          "alttaki_kapak_agiz_alt_kose": {
+            "skor": 0.0,
+            "eksik_alan_mm2": 0.0,
+            "eksik_derinlik_mm": 0.0,
+            "gurultu_mm": 0.273,
+            "uc_mm": 0.5,
+            "karar": "yok"
+          },
+          "alttaki_kapak_agiz_ust_kose": {
+            "skor": 0.5969813179271064,
+            "eksik_alan_mm2": 0.9,
+            "eksik_derinlik_mm": 0.06,
+            "gurultu_mm": 0.1,
+            "uc_mm": 1.9,
+            "karar": "yok"
           }
         }
       }
@@ -1907,6 +2153,18 @@
               "ic": 11.5,
               "dis": 9.7
             },
+            "renk_farki": {
+              "ic": {
+                "dL": -19.1,
+                "renk": 3.4
+              },
+              "dis": {
+                "dL": 26.2,
+                "renk": 0.7
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 11.5,
             "renk_esikleri": {
               "ic_1": 6.5,
               "dis_1": 9.5,
@@ -1926,6 +2184,14 @@
               "ic": 7.8,
               "dis": 0.0
             },
+            "renk_farki": {
+              "ic": {
+                "dL": -29.9,
+                "renk": 7.8
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 7.8,
             "renk_esikleri": {
               "ic_2": 6.5,
               "dis_2": 9.5,
@@ -1936,6 +2202,34 @@
               "ic": 6.5,
               "dis": 9.5
             },
+            "karar": "VAR"
+          }
+        }
+      },
+      "alt_kose": {
+        "skor": 2.1322888239077966,
+        "birim": "x gürültü",
+        "detay": "en büyük: alt_agiz_alt_kose eksik 13.5 mm2 (derinlik 0.9 mm, gürültü 0.423 mm)",
+        "karar": "VAR",
+        "esik": 2.0,
+        "hasarli_bolgeler": [
+          "alttaki_kapak_agiz_alt_kose"
+        ],
+        "bolgeler": {
+          "alttaki_kapak_agiz_ust_kose": {
+            "skor": 0.0,
+            "eksik_alan_mm2": 0.0,
+            "eksik_derinlik_mm": 0.0,
+            "gurultu_mm": 0.588,
+            "uc_mm": 0.5,
+            "karar": "yok"
+          },
+          "alttaki_kapak_agiz_alt_kose": {
+            "skor": 2.1322888239077966,
+            "eksik_alan_mm2": 13.5,
+            "eksik_derinlik_mm": 0.9,
+            "gurultu_mm": 0.423,
+            "uc_mm": 0.9,
             "karar": "VAR"
           }
         }
@@ -2185,6 +2479,14 @@
               "ic": 0.0,
               "dis": 8.5
             },
+            "renk_farki": {
+              "dis": {
+                "dL": 29.1,
+                "renk": 1.3
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 8.5,
             "renk_esikleri": {
               "ic_1": 11.5,
               "dis_1": 10.6,
@@ -2204,6 +2506,14 @@
               "ic": 7.5,
               "dis": 0.0
             },
+            "renk_farki": {
+              "ic": {
+                "dL": -40.3,
+                "renk": 5.3
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 7.5,
             "renk_esikleri": {
               "ic_2": 12.0,
               "dis_2": 10.6,
@@ -2215,6 +2525,34 @@
               "dis": 10.6
             },
             "karar": "VAR"
+          }
+        }
+      },
+      "alt_kose": {
+        "skor": 2.525486116838839,
+        "birim": "x gürültü",
+        "detay": "en büyük: alt_agiz_ust_kose eksik 8.7 mm2 (derinlik 0.58 mm, gürültü 0.231 mm)",
+        "karar": "VAR",
+        "esik": 2.0,
+        "hasarli_bolgeler": [
+          "alttaki_kapak_agiz_ust_kose"
+        ],
+        "bolgeler": {
+          "alttaki_kapak_agiz_ust_kose": {
+            "skor": 2.525486116838839,
+            "eksik_alan_mm2": 8.7,
+            "eksik_derinlik_mm": 0.58,
+            "gurultu_mm": 0.231,
+            "uc_mm": 1.9,
+            "karar": "VAR"
+          },
+          "alttaki_kapak_agiz_alt_kose": {
+            "skor": 1.7602436270702877,
+            "eksik_alan_mm2": 7.7,
+            "eksik_derinlik_mm": 0.51,
+            "gurultu_mm": 0.293,
+            "uc_mm": 0.0,
+            "karar": "yok"
           }
         }
       }
@@ -2460,6 +2798,14 @@
               "ic": 5.6,
               "dis": 0.0
             },
+            "renk_farki": {
+              "ic": {
+                "dL": -12.7,
+                "renk": 2.5
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 5.6,
             "renk_esikleri": {
               "ic_1": 4.7,
               "dis_1": 7.1,
@@ -2479,6 +2825,9 @@
               "ic": 0.0,
               "dis": 0.0
             },
+            "renk_farki": {},
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 0.0,
             "renk_esikleri": {
               "ic_2": 4.7,
               "dis_2": 7.1,
@@ -2489,6 +2838,32 @@
               "ic": 4.7,
               "dis": 7.1
             },
+            "karar": "yok"
+          }
+        }
+      },
+      "alt_kose": {
+        "skor": 0.5281982118493385,
+        "birim": "x gürültü",
+        "detay": "en büyük: alt_agiz_ust_kose eksik 4.2 mm2 (derinlik 0.28 mm, gürültü 0.526 mm)",
+        "karar": "yok",
+        "esik": 2.0,
+        "hasarli_bolgeler": [],
+        "bolgeler": {
+          "alttaki_kapak_agiz_alt_kose": {
+            "skor": 0.21097682956946537,
+            "eksik_alan_mm2": 0.9,
+            "eksik_derinlik_mm": 0.06,
+            "gurultu_mm": 0.274,
+            "uc_mm": 0.5,
+            "karar": "yok"
+          },
+          "alttaki_kapak_agiz_ust_kose": {
+            "skor": 0.5281982118493385,
+            "eksik_alan_mm2": 4.2,
+            "eksik_derinlik_mm": 0.28,
+            "gurultu_mm": 0.526,
+            "uc_mm": 5.5,
             "karar": "yok"
           }
         }
@@ -2735,6 +3110,14 @@
               "ic": 0.0,
               "dis": 11.4
             },
+            "renk_farki": {
+              "dis": {
+                "dL": 17.7,
+                "renk": 0.9
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 11.4,
             "renk_esikleri": {
               "ic_1": 5.8,
               "dis_1": 4.0,
@@ -2754,6 +3137,9 @@
               "ic": 0.0,
               "dis": 0.0
             },
+            "renk_farki": {},
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 0.0,
             "renk_esikleri": {
               "ic_2": 5.8,
               "dis_2": 4.0,
@@ -2765,6 +3151,34 @@
               "dis": 4.0
             },
             "karar": "yok"
+          }
+        }
+      },
+      "alt_kose": {
+        "skor": 2.502659484367409,
+        "birim": "x gürültü",
+        "detay": "en büyük: alt_agiz_alt_kose eksik 5.1 mm2 (derinlik 0.34 mm, gürültü 0.137 mm)",
+        "karar": "VAR",
+        "esik": 2.0,
+        "hasarli_bolgeler": [
+          "alttaki_kapak_agiz_alt_kose"
+        ],
+        "bolgeler": {
+          "alttaki_kapak_agiz_ust_kose": {
+            "skor": 0.0,
+            "eksik_alan_mm2": 0.0,
+            "eksik_derinlik_mm": 0.0,
+            "gurultu_mm": 0.628,
+            "uc_mm": 0.5,
+            "karar": "yok"
+          },
+          "alttaki_kapak_agiz_alt_kose": {
+            "skor": 2.502659484367409,
+            "eksik_alan_mm2": 5.1,
+            "eksik_derinlik_mm": 0.34,
+            "gurultu_mm": 0.137,
+            "uc_mm": 0.9,
+            "karar": "VAR"
           }
         }
       }
@@ -3010,6 +3424,14 @@
               "ic": 0.0,
               "dis": 11.5
             },
+            "renk_farki": {
+              "dis": {
+                "dL": 16.5,
+                "renk": 0.8
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 11.5,
             "renk_esikleri": {
               "ic_1": 6.1,
               "dis_1": 4.1,
@@ -3029,6 +3451,9 @@
               "ic": 0.0,
               "dis": 0.0
             },
+            "renk_farki": {},
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 0.0,
             "renk_esikleri": {
               "ic_2": 6.1,
               "dis_2": 4.2,
@@ -3040,6 +3465,34 @@
               "dis": 4.1
             },
             "karar": "yok"
+          }
+        }
+      },
+      "alt_kose": {
+        "skor": 6.1963667677800975,
+        "birim": "x gürültü",
+        "detay": "en büyük: alt_agiz_alt_kose eksik 13.0 mm2 (derinlik 0.87 mm, gürültü 0.14 mm)",
+        "karar": "VAR",
+        "esik": 2.0,
+        "hasarli_bolgeler": [
+          "alttaki_kapak_agiz_alt_kose"
+        ],
+        "bolgeler": {
+          "alttaki_kapak_agiz_ust_kose": {
+            "skor": 0.0,
+            "eksik_alan_mm2": 0.0,
+            "eksik_derinlik_mm": 0.0,
+            "gurultu_mm": 0.544,
+            "uc_mm": 0.0,
+            "karar": "yok"
+          },
+          "alttaki_kapak_agiz_alt_kose": {
+            "skor": 6.1963667677800975,
+            "eksik_alan_mm2": 13.0,
+            "eksik_derinlik_mm": 0.87,
+            "gurultu_mm": 0.14,
+            "uc_mm": 0.5,
+            "karar": "VAR"
           }
         }
       }
@@ -3285,6 +3738,14 @@
               "ic": 0.0,
               "dis": 10.8
             },
+            "renk_farki": {
+              "dis": {
+                "dL": 14.9,
+                "renk": 1.6
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 10.8,
             "renk_esikleri": {
               "ic_1": 9.0,
               "dis_1": 4.9,
@@ -3304,6 +3765,9 @@
               "ic": 0.0,
               "dis": 0.0
             },
+            "renk_farki": {},
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 0.0,
             "renk_esikleri": {
               "ic_2": 7.5,
               "dis_2": 4.9,
@@ -3314,6 +3778,32 @@
               "ic": 7.5,
               "dis": 4.9
             },
+            "karar": "yok"
+          }
+        }
+      },
+      "alt_kose": {
+        "skor": 0.0,
+        "birim": "x gürültü",
+        "detay": "en büyük: alt_agiz_alt_kose eksik 0.0 mm2 (derinlik 0.0 mm, gürültü 0.119 mm)",
+        "karar": "yok",
+        "esik": 2.0,
+        "hasarli_bolgeler": [],
+        "bolgeler": {
+          "alttaki_kapak_agiz_alt_kose": {
+            "skor": 0.0,
+            "eksik_alan_mm2": 0.0,
+            "eksik_derinlik_mm": 0.0,
+            "gurultu_mm": 0.119,
+            "uc_mm": 0.0,
+            "karar": "yok"
+          },
+          "alttaki_kapak_agiz_ust_kose": {
+            "skor": 0.0,
+            "eksik_alan_mm2": 0.0,
+            "eksik_derinlik_mm": 0.0,
+            "gurultu_mm": 0.497,
+            "uc_mm": 0.0,
             "karar": "yok"
           }
         }
@@ -3561,6 +4051,14 @@
               "ic": 0.0,
               "dis": 11.3
             },
+            "renk_farki": {
+              "dis": {
+                "dL": -5.2,
+                "renk": 13.3
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 11.3,
             "renk_esikleri": {
               "ic_1": 38.8,
               "dis_1": 9.5,
@@ -3580,6 +4078,14 @@
               "ic": 0.0,
               "dis": 11.5
             },
+            "renk_farki": {
+              "dis": {
+                "dL": -9.9,
+                "renk": 15.2
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 11.5,
             "renk_esikleri": {
               "ic_2": 45.6,
               "dis_2": 9.5,
@@ -3591,6 +4097,34 @@
               "dis": 9.5
             },
             "karar": "VAR"
+          }
+        }
+      },
+      "alt_kose": {
+        "skor": 3.325166046708072,
+        "birim": "x gürültü",
+        "detay": "en büyük: alt_agiz_ust_kose eksik 19.7 mm2 (derinlik 1.31 mm, gürültü 0.394 mm)",
+        "karar": "VAR",
+        "esik": 2.0,
+        "hasarli_bolgeler": [
+          "alttaki_kapak_agiz_ust_kose"
+        ],
+        "bolgeler": {
+          "alttaki_kapak_agiz_ust_kose": {
+            "skor": 3.325166046708072,
+            "eksik_alan_mm2": 19.7,
+            "eksik_derinlik_mm": 1.31,
+            "gurultu_mm": 0.394,
+            "uc_mm": 3.6,
+            "karar": "VAR"
+          },
+          "alttaki_kapak_agiz_alt_kose": {
+            "skor": 1.2796916051901035,
+            "eksik_alan_mm2": 8.3,
+            "eksik_derinlik_mm": 0.55,
+            "gurultu_mm": 0.431,
+            "uc_mm": 1.8,
+            "karar": "yok"
           }
         }
       }
@@ -3837,6 +4371,14 @@
               "ic": 0.0,
               "dis": 11.6
             },
+            "renk_farki": {
+              "dis": {
+                "dL": -1.0,
+                "renk": 25.7
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 11.6,
             "renk_esikleri": {
               "ic_1": 38.9,
               "dis_1": 7.9,
@@ -3856,6 +4398,14 @@
               "ic": 0.0,
               "dis": 11.6
             },
+            "renk_farki": {
+              "dis": {
+                "dL": -10.2,
+                "renk": 13.0
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 11.6,
             "renk_esikleri": {
               "ic_2": 39.6,
               "dis_2": 7.9,
@@ -3867,6 +4417,34 @@
               "dis": 7.9
             },
             "karar": "VAR"
+          }
+        }
+      },
+      "alt_kose": {
+        "skor": 3.4921924362445167,
+        "birim": "x gürültü",
+        "detay": "en büyük: alt_agiz_ust_kose eksik 25.5 mm2 (derinlik 1.7 mm, gürültü 0.487 mm)",
+        "karar": "VAR",
+        "esik": 2.0,
+        "hasarli_bolgeler": [
+          "alttaki_kapak_agiz_ust_kose"
+        ],
+        "bolgeler": {
+          "alttaki_kapak_agiz_ust_kose": {
+            "skor": 3.4921924362445167,
+            "eksik_alan_mm2": 25.5,
+            "eksik_derinlik_mm": 1.7,
+            "gurultu_mm": 0.487,
+            "uc_mm": 4.1,
+            "karar": "VAR"
+          },
+          "alttaki_kapak_agiz_alt_kose": {
+            "skor": 0.0,
+            "eksik_alan_mm2": 0.0,
+            "eksik_derinlik_mm": 0.0,
+            "gurultu_mm": 0.365,
+            "uc_mm": 1.8,
+            "karar": "yok"
           }
         }
       }
@@ -4115,6 +4693,14 @@
               "ic": 0.0,
               "dis": 10.7
             },
+            "renk_farki": {
+              "dis": {
+                "dL": -11.5,
+                "renk": 11.1
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 10.7,
             "renk_esikleri": {
               "ic_1": 22.6,
               "dis_1": 10.6,
@@ -4134,6 +4720,14 @@
               "ic": 0.0,
               "dis": 10.0
             },
+            "renk_farki": {
+              "dis": {
+                "dL": -5.0,
+                "renk": 16.2
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 10.0,
             "renk_esikleri": {
               "ic_2": 22.6,
               "dis_2": 10.6,
@@ -4145,6 +4739,32 @@
               "dis": 10.6
             },
             "karar": "VAR"
+          }
+        }
+      },
+      "alt_kose": {
+        "skor": 0.7806032253379915,
+        "birim": "x gürültü",
+        "detay": "en büyük: alt_agiz_alt_kose eksik 2.5 mm2 (derinlik 0.17 mm, gürültü 0.216 mm)",
+        "karar": "yok",
+        "esik": 2.0,
+        "hasarli_bolgeler": [],
+        "bolgeler": {
+          "alttaki_kapak_agiz_alt_kose": {
+            "skor": 0.7806032253379915,
+            "eksik_alan_mm2": 2.5,
+            "eksik_derinlik_mm": 0.17,
+            "gurultu_mm": 0.216,
+            "uc_mm": 1.4,
+            "karar": "yok"
+          },
+          "alttaki_kapak_agiz_ust_kose": {
+            "skor": 0.0,
+            "eksik_alan_mm2": 0.0,
+            "eksik_derinlik_mm": 0.0,
+            "gurultu_mm": 0.574,
+            "uc_mm": 2.3,
+            "karar": "yok"
           }
         }
       }
@@ -4393,6 +5013,18 @@
               "ic": 9.5,
               "dis": 6.4
             },
+            "renk_farki": {
+              "ic": {
+                "dL": -22.8,
+                "renk": 2.5
+              },
+              "dis": {
+                "dL": 28.5,
+                "renk": 0.6
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 9.5,
             "renk_esikleri": {
               "ic_1": 10.6,
               "dis_1": 12.5,
@@ -4412,6 +5044,14 @@
               "ic": 6.5,
               "dis": 0.0
             },
+            "renk_farki": {
+              "ic": {
+                "dL": -31.6,
+                "renk": 7.4
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 6.5,
             "renk_esikleri": {
               "ic_2": 10.6,
               "dis_2": 12.6,
@@ -4423,6 +5063,32 @@
               "dis": 12.5
             },
             "karar": "VAR"
+          }
+        }
+      },
+      "alt_kose": {
+        "skor": 1.5554857777699125,
+        "birim": "x gürültü",
+        "detay": "en büyük: alt_agiz_ust_kose eksik 3.3 mm2 (derinlik 0.22 mm, gürültü 0.14 mm)",
+        "karar": "yok",
+        "esik": 2.0,
+        "hasarli_bolgeler": [],
+        "bolgeler": {
+          "alttaki_kapak_agiz_ust_kose": {
+            "skor": 1.5554857777699125,
+            "eksik_alan_mm2": 3.3,
+            "eksik_derinlik_mm": 0.22,
+            "gurultu_mm": 0.14,
+            "uc_mm": 0.5,
+            "karar": "yok"
+          },
+          "alttaki_kapak_agiz_alt_kose": {
+            "skor": 1.0955292561597199,
+            "eksik_alan_mm2": 1.6,
+            "eksik_derinlik_mm": 0.11,
+            "gurultu_mm": 0.1,
+            "uc_mm": 0.0,
+            "karar": "yok"
           }
         }
       }
@@ -4671,6 +5337,18 @@
               "ic": 7.6,
               "dis": 8.0
             },
+            "renk_farki": {
+              "ic": {
+                "dL": -25.1,
+                "renk": 2.9
+              },
+              "dis": {
+                "dL": 27.0,
+                "renk": 1.4
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 8.0,
             "renk_esikleri": {
               "ic_1": 12.0,
               "dis_1": 11.3,
@@ -4690,6 +5368,14 @@
               "ic": 5.9,
               "dis": 0.0
             },
+            "renk_farki": {
+              "ic": {
+                "dL": -29.6,
+                "renk": 7.2
+              }
+            },
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 5.9,
             "renk_esikleri": {
               "ic_2": 12.3,
               "dis_2": 11.3,
@@ -4700,6 +5386,34 @@
               "ic": 12.0,
               "dis": 11.3
             },
+            "karar": "VAR"
+          }
+        }
+      },
+      "alt_kose": {
+        "skor": 17.813498427190144,
+        "birim": "x gürültü",
+        "detay": "en büyük: alt_agiz_alt_kose eksik 36.5 mm2 (derinlik 2.43 mm, gürültü 0.136 mm)",
+        "karar": "VAR",
+        "esik": 2.0,
+        "hasarli_bolgeler": [
+          "alttaki_kapak_agiz_alt_kose"
+        ],
+        "bolgeler": {
+          "alttaki_kapak_agiz_ust_kose": {
+            "skor": 1.102116170022702,
+            "eksik_alan_mm2": 5.0,
+            "eksik_derinlik_mm": 0.33,
+            "gurultu_mm": 0.303,
+            "uc_mm": 0.0,
+            "karar": "yok"
+          },
+          "alttaki_kapak_agiz_alt_kose": {
+            "skor": 17.813498427190144,
+            "eksik_alan_mm2": 36.5,
+            "eksik_derinlik_mm": 2.43,
+            "gurultu_mm": 0.136,
+            "uc_mm": 0.5,
             "karar": "VAR"
           }
         }
@@ -4944,6 +5658,9 @@
               "ic": 0.0,
               "dis": 0.0
             },
+            "renk_farki": {},
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 0.0,
             "renk_esikleri": {
               "ic_1": 9.1,
               "dis_1": 5.8,
@@ -4963,6 +5680,9 @@
               "ic": 0.0,
               "dis": 0.0
             },
+            "renk_farki": {},
+            "gri_golge": false,
+            "gri_golge_oncesi_skor": 0.0,
             "renk_esikleri": {
               "ic_2": 9.1,
               "dis_2": 5.8,
@@ -4976,8 +5696,54 @@
             "karar": "yok"
           }
         }
+      },
+      "alt_kose": {
+        "skor": 0.4748872101429341,
+        "birim": "x gürültü",
+        "detay": "en büyük: alt_agiz_alt_kose eksik 1.7 mm2 (derinlik 0.11 mm, gürültü 0.24 mm)",
+        "karar": "yok",
+        "esik": 2.0,
+        "hasarli_bolgeler": [],
+        "bolgeler": {
+          "alttaki_kapak_agiz_alt_kose": {
+            "skor": 0.4748872101429341,
+            "eksik_alan_mm2": 1.7,
+            "eksik_derinlik_mm": 0.11,
+            "gurultu_mm": 0.24,
+            "uc_mm": 0.5,
+            "karar": "yok"
+          },
+          "alttaki_kapak_agiz_ust_kose": {
+            "skor": 0.0,
+            "eksik_alan_mm2": 0.0,
+            "eksik_derinlik_mm": 0.0,
+            "gurultu_mm": 0.528,
+            "uc_mm": 4.2,
+            "karar": "yok"
+          }
+        }
       }
     }
+  },
+  "cikti_adlari": {
+    "aci14_beyaz": "58_beyaz_ust_1",
+    "aci15_beyaz": "58_beyaz_ust_2",
+    "aci16_beyaz": "58_beyaz_alt_1",
+    "aci17_mor": "58_mor_ust_1",
+    "aci18_mor": "58_mor_ust_2",
+    "aci19_mor": "58_mor_alt_1",
+    "aci20_turkuaz": "58_turkuaz_ust_1",
+    "aci21_turkuaz": "58_turkuaz_ust_2",
+    "aci22_turkuaz": "58_turkuaz_alt_1",
+    "aci23_beyaz": "58_beyaz_ust_3",
+    "aci24_beyaz": "58_beyaz_ust_4",
+    "aci25_beyaz": "58_beyaz_alt_2",
+    "aci26_mor": "58_mor_ust_3",
+    "aci27_mor": "58_mor_ust_4",
+    "aci28_mor": "58_mor_alt_2",
+    "aci29_turkuaz": "58_turkuaz_ust_3",
+    "aci30_turkuaz": "58_turkuaz_ust_4",
+    "aci31_turkuaz": "58_turkuaz_alt_2"
   },
   "isim_tablolari": {
     "aci14_beyaz": {

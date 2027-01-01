@@ -20,7 +20,7 @@ import yaml
 
 # ---- Yollar ve ayarlar ----
 KOD_KLASORU = Path(__file__).resolve().parent.parent
-from araclar.grup import GIRDI as GRUP_GIRDI, CIKTILAR, ACILAR as GRUP_ACILAR, kose_isimleri, KALIBRASYON, ipx
+from araclar.grup import GIRDI as GRUP_GIRDI, CIKTILAR, ACILAR as GRUP_ACILAR, kose_isimleri, okunur_ad, KALIBRASYON, ipx
 GIRDI = CIKTILAR / "kare_medyan"
 CIKTI = CIKTILAR / "masa_kitap"
 
@@ -73,8 +73,8 @@ def kontrol_ciz(rgb, yukseklik, kitap_maske):
 
 isinlar = None
 for aci in ACILAR:
-    rgb = resim_oku(GIRDI / aci / "rgb.png")
-    depth = resim_oku(GIRDI / aci / "depth_medyan.png", cv2.IMREAD_UNCHANGED)
+    rgb = resim_oku(GIRDI / okunur_ad(aci) / "rgb.png")
+    depth = resim_oku(GIRDI / okunur_ad(aci) / "depth_medyan.png", cv2.IMREAD_UNCHANGED)
     h, w = depth.shape
     if isinlar is None:                                   # her açıda aynı, bir kere hesapla
         isinlar = piksel_isinlari(kalibrasyon["rgb"], w, h)
@@ -128,7 +128,7 @@ for aci in ACILAR:
     cv2.fillPoly(kitap_maske, [max(konturlar, key=cv2.contourArea)], 255)
 
     # ---- Kaydet ----
-    hedef = CIKTI / aci
+    hedef = CIKTI / okunur_ad(aci)
     hedef.mkdir(parents=True, exist_ok=True)
     ust_yuz = yukseklik[(kitap_maske > 0) & (yukseklik > 0.7 * np.nanmax(yukseklik[kitap_maske > 0]))]
     kalinlik_tahmini = float(np.nanmedian(ust_yuz))
@@ -145,7 +145,7 @@ for aci in ACILAR:
     resim_yaz(hedef / "kitap_maske.png", kitap_maske)
     resim_yaz(hedef / "kontrol.jpg", kontrol_ciz(rgb, yukseklik, kitap_maske))
 
-    print(f"{aci}: Otsu={otsu_esik:.0f}, masaya uyan %{100 * uyan.mean():.0f}, "
+    print(f"{okunur_ad(aci)} ({aci}): Otsu={otsu_esik:.0f}, masaya uyan %{100 * uyan.mean():.0f}, "
           f"sapma {sapma:.1f} mm, kitap alanı {np.count_nonzero(kitap_maske)} px, "
           f"kalınlık ön tahmini ≈ {kalinlik_tahmini:.1f} mm")
 

@@ -25,7 +25,7 @@ warnings.filterwarnings("ignore", message="All-NaN slice")   # hiç depth olmaya
 # ---- Yollar ve ayarlar ----
 KOD_KLASORU = Path(__file__).resolve().parent.parent
 PROJE_KOKU = KOD_KLASORU.parent
-from araclar.grup import GIRDI as GRUP_GIRDI, CIKTILAR, ACILAR as GRUP_ACILAR, kose_isimleri, px
+from araclar.grup import GIRDI as GRUP_GIRDI, CIKTILAR, ACILAR as GRUP_ACILAR, kose_isimleri, okunur_ad, px
 DEPTH_GIRDI = CIKTILAR / "kalibrasyon_hizali"
 CIKTI = CIKTILAR / "kare_medyan"
 
@@ -62,13 +62,13 @@ def kare_hizala(referans, kare):
 
 for aci in ACILAR:
     rgb_yollari = sorted(KLASORLER[aci].glob("rgb_*.png"))
-    hedef = CIKTI / aci
+    hedef = CIKTI / okunur_ad(aci)
     hedef.mkdir(parents=True, exist_ok=True)
 
     referans_rgb = None
     depthler, once, sonra = [], [], []
     for rgb_yolu in rgb_yollari:
-        depth_yolu = DEPTH_GIRDI / aci / rgb_yolu.name.replace("rgb_", "depth_hizali_")
+        depth_yolu = DEPTH_GIRDI / okunur_ad(aci) / rgb_yolu.name.replace("rgb_", "depth_hizali_")
         rgb = resim_oku(rgb_yolu)
         depth = resim_oku(depth_yolu, cv2.IMREAD_UNCHANGED)
         h, w = depth.shape
@@ -77,7 +77,7 @@ for aci in ACILAR:
             referans_rgb = rgb
             depthler.append(depth)
             rgbler = [rgb.astype(np.float32)]
-            print(f"{aci}: referans = {rgb_yolu.name}")
+            print(f"{okunur_ad(aci)} ({aci}): referans = {rgb_yolu.name}")
             continue
 
         H, inlier, toplam = kare_hizala(referans_rgb, rgb)
