@@ -7,7 +7,58 @@ Projenin ilk sürümü. Çekimden hasar kararına kadar bütün akış kuruldu, 
 - **Hasar:** Fotoğraflarda görünen hasarların **%82'si** bulundu, sistem "hasar var" dediğinde **%89** haklı. Kitaplardaki 9 hasarlı köşenin **9'u da** en az bir açıdan tespit edildi.
 - **Zayıf noktalar:** Alt kapaktaki, kartonun yan yüzündeki soluk hasarlar ve beyaz kapakta bir köşedeki yanlış alarm.
 
-Bu sürümün kodu: `v1` etiketi.
+Bu sürümün kodu: `v1` etiketi. Sonraki sürümler: [v2](../v2_1440p/README.md) · [v3](../v3_yeni_kitaplar/README.md)
+
+---
+
+## Sistem Mimarisi
+
+Tek bir çapraz çekimden (renkli görüntü + derinlik, 5 kare) başlayıp hasar kararına kadar giden akış. Her adım ayrı bir betik, çıktısını bir sonraki adıma bırakır.
+
+```mermaid
+flowchart LR
+    C["Çekim<br/>capraz_cek3.py<br/>720p + derinlik, 5 kare,<br/>açı canlı ölçülür"] --> A2["a02<br/>Derinliği renkli<br/>görüntüye hizala"]
+    A2 --> A3["a03<br/>5 karenin<br/>medyanı"]
+    A3 --> A4["a04<br/>Masa düzlemi (RANSAC)<br/>kitap = masadan 10–150 mm"]
+    A4 --> A5["a05<br/>Kapak düzlemi + kenarlar<br/>→ en, boy, kalınlık"]
+    A5 --> A6["a06<br/>5 hasar kontrolü<br/>× 9 bölge"]
+    A6 --> K{"Bir kontrol<br/>eşiği aştı mı?"}
+    K -->|evet| H["HASARLI"]
+    K -->|hayır| S["SAĞLAM"]
+```
+
+| Adım | Ne yapar | Kontrol görüntüsü |
+|---|---|---|
+| a04 Masa ve kitap | Derinlikten masa düzlemi bulunur; masadan 10–150 mm yüksekteki noktalar kitaptır | <img src="../../gorseller/masa_kitap_kontrol.jpg" width="320"> |
+| a05 Ölçüm | Kapak düzlemi ve kaba dörtgen derinlikten, kenarlar renkli görüntüden hassaslaştırılır; köşeler ışın–düzlem kesişimiyle milimetreye çevrilir | <img src="../../gorseller/olcum_kontrol.jpg" width="320"> |
+| a06 Hasar | Kapak 9 bölgeye ayrılır (4 köşe, 4 kenar, orta); her bölgeye 5 kontrol bakar | <img src="../../gorseller/bolgeler.jpg" width="320"> |
+
+### Hasar kontrolleri
+
+| Kontrol | Ne arar | Veri | Eşik |
+|---|---|---|---|
+| Burkulma | Kapağın yumuşakça bükülmesi | derinlik | görüntüye göre (bölge skorlarının ortancası + 10 × gürültü) |
+| Ezilme | Keskin, yerel çukur | derinlik | 2 mm |
+| Köşe–kenar | Kenar çizgisinin düz "cetvelden" sapması (çentik, kopma) | renkli | 5 mm |
+| Köşe ucu | Köşenin olması gereken noktaya kadar uzanıp uzanmadığı | renkli | 2.5 mm |
+| Yüzey | Köşeden başlayan renk değişimi (aşınma, açılmış karton) | renkli (Lab) | renk: görüntüye göre; uzunluk: 5 mm |
+
+<p align="center">
+<img src="../../gorseller/kose_ucu_harita.jpg" width="45%"> <img src="../../gorseller/yuzey_harita.jpg" width="45%">
+</p>
+<p align="center"><i>Solda köşe ucu (sarı: köşenin olması gereken yeri), sağda yüzey kontrolü (kırmızı: köşeden itibaren rengi değişmiş şerit).</i></p>
+
+### Başarı nasıl ölçüldü
+
+Sistem önce körlemesine çalıştırıldı, sonra sonuçları cetvel ölçüleri ve kitaplara bakılarak yazılan gerçek hasarlarla karşılaştırıldı.
+
+| Ölçü | Tanım | v1 sonucu |
+|---|---|---|
+| Ölçüm hatası | Sistem − cetvel (mm); "tipik" = ortanca | en 1.6, boy 0.8, kalınlık 2.5 mm |
+| ±3 mm içinde | Gerçek değere 3 mm'den yakın çekimlerin oranı | en %85, boy %98, kalınlık %83 |
+| Hasar bulma | Fotoğrafta görünen hasarlı köşelerden bulunanların oranı | %82 (64/78) |
+| Haklı olma | Sistem "hasar var" dediğinde gerçekten hasar olma oranı | %89 |
+| Açı bazında köşe | Her hasarlı köşenin o açıdaki çekimlerden en az birinde bulunması | 34/45 |
 
 ## Düzenek ve Veri
 
@@ -119,6 +170,19 @@ Bu kitaplardaki hasarların çoğu köşe aşınması olduğu için asıl işi *
 Çekim çekim bütün karşılaştırmalar: [ölçüm](gercek_vs_sistem_olcum.csv) · [hasar](gercek_vs_sistem_hasar.csv)
 
 ## Karşılaşılan Sorunlar ve Çözümleri
+
+| # | Sorun | Çözüm | Etki |
+|---|---|---|---|
+| 1 | Ölçümler çekimden çekime tutarsızdı | En az 50 cm'den çekim, a05'te mesafe uyarısı | Yakın çekimler uyarıyla ayıklanıyor |
+| 2 | Kamera açısı yanlış tahmin ediliyordu | Açıyı derinlikten canlı ölçen çekim programı | Her çekimin açısı kayıtlı |
+| 3 | Bazı çekimlerde en ve boy 12–17 mm hatalı | Kenar başına RANSAC, renkli görüntüde kenar arama, iç renk testi | En tipik 1.6 mm |
+| 4 | Boy her kitapta ~%1.9 fazla | Boy düzeltme çarpanı 0.9813 | Boy tipik 0.8 mm (v3'te yeni kitaplarda da tuttu) |
+| 5 | Köşe ucundaki hasarlar görülmüyordu | Yeni "köşe ucu" kontrolü | 26 hasar, 1 yanlış alarm |
+| 6 | Baskı bandı kenar sanılıyordu | Kenarın dış tarafı tipik renkte değilse noktayı at | 2 kitaptaki yanlış alarm kalktı |
+| 7 | İlk yüzey yöntemi çok yanlış alarm veriyordu | Köşe rengini aynı kenarın ortasıyla karşılaştır | Kapak deseni karışmıyor |
+| 8 | Eşikler tek bir açıyı ezberlemişti | Eşikler her görüntüden hesaplanıyor | Hatalar açılara eşit dağıldı |
+| 9 | Burkulma turkuazda sürekli alarm veriyordu | Burkulma eşiği de görüntüye göre | 4 yanlış alarm kalktı |
+| 10 | Büyük kopmuş köşeler kaçabiliyordu | Köşe ucu arama aralığı 15 → 60 piksel | 4 cm'lik kopma bile ölçülüyor |
 
 ### 1. Ölçümler çekimden çekime tutarsızdı
 - **Sorun:** Aynı kitabın boyu bir çekimde 233, bir diğerinde 244 mm çıkıyordu.
@@ -237,3 +301,5 @@ Beklenen:
 - Köşe şekil analizinin anlamlı hale gelmesi
 
 Derinliğe dayalı ölçümler (burkulma, ezilme, kalınlık) değişmeyecek; derinlik kamerasının çözünürlüğü aynı kalıyor.
+
+**Sonuç:** 1440p beklenen kazancı getirmedi, 720p'ye geri dönüldü. Ayrıntılar: [v2 notu](../v2_1440p/README.md).
